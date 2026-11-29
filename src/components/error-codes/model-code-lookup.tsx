@@ -61,6 +61,8 @@ export function ModelCodeLookup({ brands }: { brands: LookupBrand[] }) {
                     {result.modelMatches.map(({ entry, source }) => (
                       <li key={`${entry.href}-${source.model}-${source.href}`} className="py-2">
                         <p>{brand.label} {entry.category} · {entry.code} · {source.model}</p>
+                        {source.summary && <p className="mt-1">{source.summary}</p>}
+                        {source.stopCondition && <p className="mt-1 font-semibold text-amber-950">{source.stopCondition}</p>}
                         <Link href={source.href} className={linkClass}>모델별 점검 범위 보기</Link>
                         <p className="text-gray-700">
                           <a href={source.manualUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline underline-offset-4">{source.manualLabel}</a>

@@ -6,24 +6,23 @@ import { ERROR_CODE_SCOPE_NOTE } from '@/components/error-codes/evidence-section
 import { ErrorCodeNextTools } from '@/components/error-codes/next-tools';
 import { buildOpenGraph } from '@/lib/metadata';
 import { SITE_AUTHOR } from '@/lib/constants';
+import { SKMAGIC_E4_MODEL_GROUPS, SKMAGIC_E4_PATH as PATH, skMagicDishwasherFaqUrl as FAQ } from '@/lib/data/error-codes/skmagic-e4';
 
 // 2026-10-29 개정: SK인텔릭스서비스가 2026-10-28 E4 FAQ를 계열별 네 건으로 나눴다. 예전 출처 FAQ210104033077은
 // 이제 DWA2900~2930 전용(연결 4개)이고, 새 12인용·클림 FAQ(연결 93개)를 포함해 어느 FAQ에도 DWA81* 제품코드가 없다.
 // 그래서 「DWA-81R0D 등 12인용」 표기를 빼고 각 FAQ의 해당모델·연결 제품 범위대로 다시 썼다. URL과 기존 앵커는 유지한다.
 // 근거: research/evidence/2026-10-29/error-actions/skmagic-cuckoo-roborock.md 「E4」 절
 
-const PATH = '/error-codes/SKMagic/dishwasher/e4';
 const TITLE = 'SK매직 식기세척기 E4 — 모델별 뜻과 확인 순서';
 const DESCRIPTION =
   'SK매직 식기세척기 E4는 계열에 따라 고온 급수, 거품·누수·가열 불량, 수동 급수 물 넘침, 세척수 순환 문제를 뜻합니다. DWA-81 터치온은 공식 근거가 없어 서비스 문의가 먼저입니다.';
 
-const FAQ = (id: string) =>
-  `https://www.skintellixservice.com/web/easy/easyMain.do?tabIndex=0&subIndex=0&selectedPrdCd=04&selectedSubPrdCd=DWA&inputFaqId=${id}`;
+const [dwa29, dwa28] = SKMAGIC_E4_MODEL_GROUPS;
 
 const sources = [
   { url: FAQ('FAQ261028039824'), title: '[E4] 표시가 떠요 (DWA16 클림 계열, DWA12인용) — FAQ261028039824, 2026-10-28 신설', publisher: 'SK인텔릭스서비스' },
-  { url: FAQ('FAQ210104033077'), title: '[E4] 표시가 떠요 (DWA2900/2910/2920/2930) — FAQ210104033077, 2026-10-28 갱신', publisher: 'SK인텔릭스서비스' },
-  { url: FAQ('FAQ261028039815'), title: '[E1] [E4] 표시가 떠요 (DWA2820, DWA2810, DWA2800) — FAQ261028039815, 2026-10-28 신설', publisher: 'SK인텔릭스서비스' },
+  { url: FAQ(dwa29.faqId), title: '[E4] 표시가 떠요 (DWA2900/2910/2920/2930) — FAQ210104033077, 2026-10-28 갱신', publisher: 'SK인텔릭스서비스' },
+  { url: FAQ(dwa28.faqId), title: '[E1] [E4] 표시가 떠요 (DWA2820, DWA2810, DWA2800) — FAQ261028039815, 2026-10-28 신설', publisher: 'SK인텔릭스서비스' },
   { url: FAQ('FAQ261028039822'), title: '[E4] 표시가 떠요 (DWA19R) — FAQ261028039822, 2026-10-28 신설', publisher: 'SK인텔릭스서비스' },
   {
     url: 'https://m.manual.skmagic.com/2019/model/DWA/DWA81R0D00SL/Manual.htm',
@@ -35,8 +34,8 @@ const sources = [
 
 const modelGroups = [
   { id: 'dwa12', model: 'DWA16 클림 계열·DWA12인용', meaning: '60℃ 이상 온수 급수' },
-  { id: 'dwa29', model: 'DWA2900·2910·2920·2930', meaning: '세제 거품 과다·누수, 또는 세척수·헹굼수 가열 불량' },
-  { id: 'dwa28', model: 'DWA2800·2810·2820', meaning: '수동 급수 때 물 넘침(E1과 같은 FAQ)' },
+  { id: dwa29.anchor, model: 'DWA2900·2910·2920·2930', meaning: dwa29.summary },
+  { id: dwa28.anchor, model: 'DWA2800·2810·2820', meaning: `${dwa28.summary}(E1과 같은 FAQ)` },
   { id: 'dwa19', model: 'DWA19R·DWA19C', meaning: '배수필터·하부 세척 날개 막힘 또는 거품으로 세척수 순환이 안 됨' },
   { id: 'dwa81', model: 'DWA-81 터치온(DWA-81R0D 등 8개)', meaning: '공식 근거 없음 — 서비스 문의' },
 ] as const;
@@ -131,7 +130,7 @@ export default function SkMagicDishwasherE4Page() {
           </ol>
         </section>
 
-        <section id="dwa29" aria-labelledby="dwa29-heading" className="scroll-mt-24 border-t pt-8">
+        <section id={dwa29.anchor} aria-labelledby="dwa29-heading" className="scroll-mt-24 border-t pt-8">
           <h2 id="dwa29-heading" className="text-xl font-bold">3. DWA2900·2910·2920·2930</h2>
           <p className="mt-3 leading-relaxed text-gray-700">
             FAQ210104033077(2026-10-28 갱신, 연결 제품 DWA2900·2910·2920·2930)은 주방 세제·액체 전용세제를
@@ -146,7 +145,7 @@ export default function SkMagicDishwasherE4Page() {
           </ol>
         </section>
 
-        <section id="dwa28" aria-labelledby="dwa28-heading" className="scroll-mt-24 border-t pt-8">
+        <section id={dwa28.anchor} aria-labelledby="dwa28-heading" className="scroll-mt-24 border-t pt-8">
           <h2 id="dwa28-heading" className="text-xl font-bold">4. DWA2800·2810·2820</h2>
           <p className="mt-3 leading-relaxed text-gray-700">
             FAQ261028039815는 이 계열의 E1·E4를 함께 다룹니다. 수동 급수(무설치)로 물탱크에 물이 가득 차면

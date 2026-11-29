@@ -11,6 +11,7 @@ import { buildOpenGraph } from '@/lib/metadata';
 import Link from 'next/link';
 import { getBrandProfile } from '@/lib/data/brands';
 import { getErrorCodeLookupBrands } from '@/lib/data/error-codes/lookup';
+import { SKMAGIC_E4_MODEL_GROUPS, SKMAGIC_E4_PATH } from '@/lib/data/error-codes/skmagic-e4';
 import { ModelCodeLookup } from '@/components/error-codes/model-code-lookup';
 import { ErrorCodeNextTools } from '@/components/error-codes/next-tools';
 
@@ -47,6 +48,21 @@ export default function ErrorCodesPage() {
         </section>
 
         <ModelCodeLookup brands={getErrorCodeLookupBrands()} />
+
+        <section aria-labelledby="skmagic-e4-heading" className="mx-auto max-w-4xl px-4 pt-6">
+          <h2 id="skmagic-e4-heading" className="text-sm font-semibold text-gray-900">SK매직 식기세척기 E4 모델별 안내</h2>
+          <ul className="mt-1 divide-y divide-gray-200">
+            {SKMAGIC_E4_MODEL_GROUPS.map((group) => (
+              <li key={group.anchor} className="py-2">
+                <Link href={`${SKMAGIC_E4_PATH}#${group.anchor}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 underline underline-offset-4">
+                  {group.models.join('·')}
+                </Link>
+                <p className="text-sm text-gray-700">{group.summary}</p>
+              </li>
+            ))}
+          </ul>
+          <Link href={`${SKMAGIC_E4_PATH}#model-heading`} className="inline-flex min-h-11 items-center text-sm text-blue-700 underline underline-offset-4">다른 모델의 E4 안내 확인하기</Link>
+        </section>
 
         {/* 브랜드 허브로 가는 링크 — 모든 브랜드 허브의 입구를 한 줄에 모은다 */}
         <nav aria-label="브랜드별 에러코드" className="max-w-4xl mx-auto px-4 pt-8">

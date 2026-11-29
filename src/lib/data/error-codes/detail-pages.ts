@@ -4,6 +4,8 @@
 // 2026-10-11(페르소나 평가): 제품 페이지의 E4 칩이 E4 상세가 아니라 브랜드 목록으로 가서
 // 독자가 이미 본 페이지로 돌아갔다. 허브 템플릿에 하드코딩돼 있던 세 링크를 여기로 옮겼다.
 
+import { SKMAGIC_E4_PATH } from './skmagic-e4';
+
 export interface ErrorCodeDetailPage {
   brand: string;
   category: string;
@@ -18,7 +20,7 @@ export const ERROR_CODE_DETAIL_PAGES: ErrorCodeDetailPage[] = [
     brand: 'SKMagic',
     category: '식기세척기',
     code: 'E4',
-    href: '/error-codes/SKMagic/dishwasher/e4',
+    href: SKMAGIC_E4_PATH,
     label: 'E4 모델별 의미와 확인 순서 보기 →',
   },
   {

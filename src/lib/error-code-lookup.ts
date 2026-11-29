@@ -2,6 +2,8 @@ import { normalizeActionModel, type ErrorActionModel } from '@/lib/error-action'
 
 export type LookupModel = Pick<ErrorActionModel, 'model' | 'manualUrl' | 'manualLabel' | 'checkedAt'> & {
   href: string;
+  summary?: string;
+  stopCondition?: string;
 };
 
 export type LookupEntry = {

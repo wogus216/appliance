@@ -107,6 +107,12 @@ describe('에러코드 목록(홈·허브 공용)', () => {
 });
 
 describe('에러코드 허브', () => {
+  it('SK매직 E4의 모델별 절은 검색 실행 전부터 HTML 링크로 보인다', () => {
+    const html = renderToStaticMarkup(createElement(ErrorCodesPage));
+    expect(html).toContain('href="/error-codes/SKMagic/dishwasher/e4#dwa29"');
+    expect(html).toContain('href="/error-codes/SKMagic/dishwasher/e4#dwa28"');
+  });
+
   it('에러코드가 있는 모든 브랜드 허브로 링크한다', () => {
     const html = renderToStaticMarkup(createElement(ErrorCodesPage));
     for (const b of getErrorCodeBrands()) {

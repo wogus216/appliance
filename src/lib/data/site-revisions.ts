@@ -41,6 +41,11 @@ export interface SiteRevision {
 
 export const SITE_REVISIONS: SiteRevision[] = [
   {
+    date: '2026-11-29',
+    affects: ['/error-codes'],
+    note: 'SK매직 식기세척기 E4에서 공식 FAQ에 모델명이 명시된 일곱 가지를 검색과 목록에 연결하고 점검 중단 기준을 표시했다.',
+  },
+  {
     date: '2026-11-25',
     affects: ['/', '/error-codes', '/privacy'],
     note: '브랜드·모델명·코드 검색으로 확인된 조치와 제조사 원문을 연결했다. 개인정보처리방침에 검색어의 브라우저 처리와 광고 파트너의 쿠키 저장·읽기를 명시했다.',
