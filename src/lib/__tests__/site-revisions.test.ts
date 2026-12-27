@@ -26,7 +26,7 @@ import { SITE_URL } from '@/lib/constants';
  * 사이트맵에서 기대하는 가장 늦은 실제 콘텐츠 수정일.
  * 개편 기록뿐 아니라 제품 검수일이나 블로그 수정일이 늘어도 함께 올린다.
  */
-const LATEST_EXPECTED_LASTMOD = '2026-12-27';
+const LATEST_EXPECTED_LASTMOD = '2026-12-28';
 
 const UNCHANGED_ON_2026_09_10 = [
   '/about',
@@ -89,6 +89,7 @@ describe('개편 기록', () => {
     expect(lastRevisionFor('/')).toBe('2026-12-27');
     expect(lastRevisionFor('/error-codes')).toBe('2026-12-27');
     expect(lastRevisionFor('/privacy')).toBe('2026-12-27');
+    expect(lastRevisionFor('/blog/samsung-washer-check-codes')).toBe('2026-12-28');
     expect(lastRevisionFor('/tools/fridge-fit')).toBe('2026-10-29');
     // 이번에 바뀐 허브만 갱신하고 비교 페어 신설일은 유지한다.
     expect(lastRevisionFor('/compare')).toBe('2026-11-06');

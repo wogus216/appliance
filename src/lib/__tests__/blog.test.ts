@@ -102,6 +102,7 @@ const evidenceNotes = [
   'research/evidence/2026-10-29/error-actions/legacy-cards.md',
   'research/evidence/2026-12-27/kiturami-25/README.md',
   'research/evidence/2026-12-27/blog-new-posts-source-check.md',
+  'research/evidence/2026-12-28/samsung-source-check.md',
 ];
 const researchedUrls = evidenceNotes.flatMap((file) =>
   [...readFileSync(join(process.cwd(), file), 'utf8').matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map(

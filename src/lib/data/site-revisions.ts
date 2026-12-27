@@ -41,7 +41,11 @@ export interface SiteRevision {
 
 export const SITE_REVISIONS: SiteRevision[] = [
   {
-    // 배포가 이 날짜를 넘기면 실제 배포일로 바꾼다(새 글의 publishedAt·updatedAt과 LATEST_EXPECTED_LASTMOD도 함께).
+    date: '2026-12-28',
+    affects: ['/blog/samsung-washer-check-codes'],
+    note: '삼성전자서비스 원문과 다시 대조했다. 세탁망 기준의 출처를 WD25 설명서로 바로잡고, 원문에서 사라진 문장과 열리지 않는 dC·dE 링크를 뺐다.',
+  },
+  {
     date: '2026-12-27',
     // 운영 25쪽(2026-12-27 저장)과 새 빌드의 <main>을 scripts/changed-pages.mjs로 대조했다. 남은 기존 24쪽 중 23쪽이 바뀌고
     // 글 8편이 새로 실렸다. /tools/repair-replace는 본문이 같아 넣지 않는다. 하이얼 허브는 F25 상세로 합쳤다.
