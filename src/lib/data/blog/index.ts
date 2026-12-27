@@ -21,6 +21,9 @@ import { robotVacuumAutoWaterInstall } from './posts/robot-vacuum-auto-water-ins
 import { waterPurifierContractDates } from './posts/water-purifier-contract-dates';
 import { automaticAppliancesManualCare } from './posts/automatic-appliances-manual-care';
 import { diaperLabelReading } from './posts/diaper-label-reading';
+import { restartAfterErrorCode } from './posts/restart-after-error-code';
+import { kituramiCodesByProduct } from './posts/kiturami-codes-by-product';
+import { dishwasherCodesCuckooSkmagic } from './posts/dishwasher-codes-cuckoo-skmagic';
 import { laundryLabelBeforeDrying } from './posts/laundry-label-before-drying';
 
 /**
@@ -33,26 +36,32 @@ import { laundryLabelBeforeDrying } from './posts/laundry-label-before-drying';
  *    곳에서 이미 검증된 URL 집합에 없는 주소를 발견하면 실패시킨다.
  */
 export const allBlogPosts: BlogPost[] = [
+  // 공개 중인 글 — 화면에 뜬 코드
+  restartAfterErrorCode,
+  kituramiCodesByProduct,
+  dishwasherCodesCuckooSkmagic,
+  samsungWasherCheckCodes,
+  // 공개 중인 글 — 제품에 적힌 숫자
+  dehumidifierLitersMeasurement,
+  fridgeMonthlyKwhMeasurement,
+  airPurifierAreaNumbers,
+  robotVacuumSuctionNumbers,
+  dishwasherWaterPerPerson,
+  // 공개하지 않고 보관하는 글 (site-scope.ts의 PUBLISHED_BLOG_SLUGS가 공개 여부를 정한다)
   laundryLabelBeforeDrying,
   diaperLabelReading,
   automaticAppliancesManualCare,
   waterPurifierContractDates,
   robotVacuumAutoWaterInstall,
   airpodsPro3ReviewMetaAnalysis,
-  fridgeMonthlyKwhMeasurement,
-  samsungWasherCheckCodes,
-  dishwasherWaterPerPerson,
   standbymeGoVs2VsMax,
   sonyXm5VsQcyMelobuds,
-  dehumidifierLitersMeasurement,
-  airPurifierAreaNumbers,
   bespokeRf85VsDiosT873,
   fridge4doorVsSideBySide,
   wallAirconSamsungVsTclVsHaier,
   washerDryerComboVsSeparate,
   airpodsPro3VsBuds3ProVsLiberty5,
   portableTvStandbymeVsMovingstyle,
-  robotVacuumSuctionNumbers,
   waterPurifierLgVsCowayVsSkmagic,
   dishwasher12Vs6Countertop,
   dysonTp07VsHp09,

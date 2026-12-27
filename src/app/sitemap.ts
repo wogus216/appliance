@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/constants';
-import { getErrorCodeBrands } from '@/lib/error-codes';
+import { getErrorCodeHubBrands } from '@/lib/error-codes';
 import { getIndexableBlogPosts } from '@/lib/blog';
 import { resolveLastModified } from '@/lib/data/site-revisions';
 
@@ -8,7 +8,7 @@ export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    '/', '/error-codes', ...getErrorCodeBrands().map((brand) => `/error-codes/${brand}`),
+    '/', '/error-codes', ...getErrorCodeHubBrands().map((brand) => `/error-codes/${brand}`),
     '/error-codes/Cuckoo/dishwasher/e4', '/error-codes/SKMagic/dishwasher/e4', '/error-codes/Haier/air-conditioner/f25',
     '/tools', '/tools/repair-replace', '/tools/care-plan', '/tools/household-care', '/blog',
     '/about', '/editorial-policy', '/methodology', '/contact', '/privacy', '/terms',

@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState, useSyncExternalStore, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { CARE_HANDOFF_KEY, parseCareHandoff, type CareHandoff } from '@/lib/care-handoff';
-import { calculateCarePlan, type CarePlanProduct } from '@/lib/care-plan';
+import { calculateCarePlan, isSelectableCareProduct, type CarePlanProduct } from '@/lib/care-plan';
 import { HOUSEHOLD_CARE_LIMIT, householdCareRecord, markHouseholdCareDone, resolveHouseholdCare, type HouseholdCareEntry } from '@/lib/household-care';
 import {
   LEGACY_CARE_KEY, PREVIOUS_NOTEBOOK_KEY, NOTEBOOK_FILE_MAX_BYTES, NOTEBOOK_KEY, emptyNotebook, exportNotebookText, importNotebookText, notebookRecord, readNotebook, serializeNotebook,
@@ -109,7 +109,8 @@ export function HouseholdCareTool({ products }: { products: CarePlanProduct[] })
     return saved;
   }
 
-  const product = products.find((candidate) => candidate.modelNumber === model);
+  const selectable = useMemo(() => products.filter(isSelectableCareProduct), [products]);
+  const product = selectable.find((candidate) => candidate.modelNumber === model);
   const item = product?.items.find((candidate) => candidate.id === itemId);
   const rows = today ? resolveHouseholdCare(entries, products, today) : [];
   const productRecord = notebookRecord(notebook, products, today || undefined);
@@ -172,24 +173,24 @@ export function HouseholdCareTool({ products }: { products: CarePlanProduct[] })
     if (saveNotebook(pendingImport.notebook)) setFileMessage(`파일로 수첩을 바꿨습니다. 관리 항목 ${pendingImport.notebook.care.length}개, 제품 기록 ${pendingImport.notebook.products.length}개.${pendingImport.dropped ? ` 형식이 맞지 않는 ${pendingImport.dropped}개는 빼고 불러왔습니다.` : ''}`);
     setPendingImport(null);
   }
-  return <><CareHandoffSync products={products} today={today} onSync={receiveHandoff} /><div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start print:block">
+  return <><CareHandoffSync products={selectable} today={today} onSync={receiveHandoff} /><div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start print:block">
     <section aria-labelledby="household-add-heading" className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6 print:hidden">
       <h2 id="household-add-heading" className="text-xl font-bold">관리 항목 추가</h2>
       <p className="mt-2 text-sm leading-relaxed text-gray-700">모델과 관리 항목을 하나씩 고릅니다. 일정표의 ‘수첩으로 가져가기’를 누르면 제품·항목·날짜를 이어 받습니다. 내용을 확인하고 추가하세요. 이 목록은 지금 사용하는 브라우저에만 저장됩니다.</p>
       <label htmlFor="household-model" className="mt-5 block text-sm font-semibold">제품 모델</label>
-      <select id="household-model" value={model} onChange={(e) => { setModel(e.target.value); setItemId(''); setDate(''); setMessage(''); }} className={field}><option value="">제품 선택</option>{products.map((entry) => <option key={entry.modelNumber} value={entry.modelNumber}>{entry.title} · {entry.modelNumber}</option>)}</select>
+      <select id="household-model" value={model} onChange={(e) => { setModel(e.target.value); setItemId(''); setDate(''); setMessage(''); }} className={field}><option value="">제품 선택</option>{selectable.map((entry) => <option key={entry.modelNumber} value={entry.modelNumber}>{entry.title} · {entry.modelNumber}</option>)}</select>
       <label htmlFor="household-item" className="mt-5 block text-sm font-semibold">관리 항목</label>
       <select id="household-item" value={itemId} onChange={(e) => { setItemId(e.target.value); setDate(''); setMessage(''); }} disabled={!product} className={field}><option value="">항목 선택</option>{[true, false].map((automatic) => {
         const items = product?.items.filter((entry) => !!entry.interval === automatic);
         return items?.length ? <optgroup key={String(automatic)} label={automatic ? '설명서 주기로 날짜 계산' : '확인일 직접 정하기'}>{items.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}</optgroup> : null;
       })}</select>
-      {item && <><p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm leading-relaxed text-gray-800">{item.timing}<br />{item.interval ? <>{item.interval.basis} <ValueBadge kind="official" /></> : <>설명서에서 고정 날짜 주기를 확인하지 못했습니다. 확인일을 직접 정하세요. <ValueBadge kind="unverified" /></>}</p><label htmlFor="household-date" className="mt-5 block text-sm font-semibold">{item.interval ? '마지막으로 관리한 날짜' : '직접 정할 확인일'}</label><input id="household-date" type="date" value={date} max={item.interval ? today || undefined : undefined} min={item.interval ? undefined : today || undefined} onChange={(e) => { setDate(e.target.value); setMessage(''); }} className={field} /><p className="mt-2 text-xs text-gray-600">{item.interval ? '구입일을 관리일로 대신하지 마세요.' : '이 날짜는 내가 정한 날짜이며 제조사 교체 주기가 아닙니다.'}</p></>}
+      {item && <><p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm leading-relaxed text-gray-800">{item.timing}<br />{item.interval ? <>{item.interval.basis} <ValueBadge kind="official" /></> : <>자동 계산을 지원하지 않는 항목입니다. 설명서를 보고 확인일을 직접 정하세요. <ValueBadge kind="entered" /></>}</p><label htmlFor="household-date" className="mt-5 block text-sm font-semibold">{item.interval ? '마지막으로 관리한 날짜' : '직접 정할 확인일'}</label><input id="household-date" type="date" value={date} max={item.interval ? today || undefined : undefined} min={item.interval ? undefined : today || undefined} onChange={(e) => { setDate(e.target.value); setMessage(''); }} className={field} /><p className="mt-2 text-xs text-gray-600">{item.interval ? '구입일을 관리일로 대신하지 마세요.' : '이 날짜는 내가 정한 날짜이며 제조사 교체 주기가 아닙니다.'}</p></>}
       <button type="button" onClick={add} className="mt-6 min-h-11 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">목록에 추가</button>
       <p role="status" className="mt-3 text-sm text-gray-700">{message}</p>
     </section>
     <section aria-labelledby="household-list-heading" className="rounded-xl border border-gray-200 bg-gray-50 p-5 sm:p-6 print:border-0 print:bg-white print:p-0">
       <h2 id="household-list-heading" className="text-xl font-bold">우리 집 관리 목록 <span className="text-sm font-normal text-gray-600">{rows.length}개 항목</span></h2>
-      <p className="mt-2 text-sm leading-relaxed text-gray-700">설명서 주기가 있는 항목은 마지막 관리일로 계산합니다(계산값). 그 외 날짜는 내가 정한 확인일입니다(사용자 입력). 날짜가 지나도 자동으로 다음 일정으로 넘기지 않습니다. 관리를 마치면 ‘오늘 관리함’을 눌러 기록하세요.</p>
+      <p className="mt-2 text-sm leading-relaxed text-gray-700">자동 계산을 지원하는 항목은 마지막 관리일에 설명서 주기를 더합니다(계산값). 그 외 날짜는 내가 정한 확인일입니다(사용자 입력). 날짜가 지나도 자동으로 다음 일정으로 넘기지 않습니다. 자동 계산 항목은 관리를 마친 날 ‘오늘 관리함’을 눌러 기록하세요.</p>
       {(listMessage || undoChange) && <div className="sticky top-20 z-10 mt-3 border border-gray-200 bg-white p-3 print:hidden">
         <p role="status" className="text-sm text-gray-800">{listMessage}</p>
         {undoChange && <button type="button" onClick={undo} className="mt-2 min-h-11 rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm font-semibold text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-700" aria-label={`${undoChange.label} 실행 취소`}>실행 취소</button>}

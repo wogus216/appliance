@@ -94,7 +94,7 @@ export const ERROR_CODE_EDITORIAL: Record<string, ErrorCodeEditorial> = {
     // 2026-10-29: 「오류 코드」 안내(2026-10-19 게시)의 5분 전원 분리 초기화(CO·CF·dH)와 dH 계열 12시간 해동을 반영하고, F dH·r dH(24시간)·ER(E) CF 쪽을 출처에 더했다.
     // 해동 시간 8·24·12시간은 LG 문서끼리 다르므로 원문별로 나란히 적는다(research/evidence/2026-10-29/source-fixes.md).
     covers:
-      '냉장고 Er FF·Er rF·CF·dH·CO의 뜻과 조치는 LG전자의 냉장고 공용 안내 다섯 쪽(「냉장고 에러코드 유형」, 「ER FF·ER rF」, 「F dH·r dH」, 「[ER(E) CF] 문구가 떠요」, 2026-10-19 게시 「오류 코드」)에서 확인했습니다. 이 안내들은 대표 모델 기준·공용으로 제작됐다고 적어, T873MEE111·S834MWW1D에 같은 코드가 뜨는지는 확인하지 못했습니다. 자연 해동 시간은 쪽마다 최소 8시간(에러코드 유형), 최소 24시간(ER FF·rF, F dH·r dH), 최소 12시간(오류 코드의 dH 계열)으로 다릅니다. 「오류 코드」 안내의 5분 전원 분리 초기화는 두 모델 공용 설명서(인쇄 15쪽)의 「에러가 표시되면 전원을 끄지 말고 서비스센터에 먼저 연락」과 다릅니다.',
+      'Er FF·Er rF·CF·dH·CO는 대표 모델 기준의 공용 안내로, T873MEE111·S834MWW1D의 표시 여부는 확인하지 못했습니다. 자연 해동 시간은 안내별로 최소 8시간(에러코드 유형), 최소 24시간(ER FF·rF, F dH·r dH), 최소 12시간(오류 코드의 dH 계열)입니다. 두 모델 설명서(6·7·14~15쪽)는 가스 누출 시 제품과 플러그에 손대지 말고 환기하라고 합니다. 가스 누출 우려가 없고 이상한 소리·냄새·연기가 나면 즉시 전원을 차단하고 연락하라는 안내입니다. 그 밖에 버튼이 듣지 않고 에러 코드가 뜰 때는 공용 안내의 5분 초기화와 달리 「전원을 끄지 말고 바로 LG전자 서비스 센터(1544-7777)로 연락하여 수리 기사와 통화하세요.」라고 적혀 있습니다.',
     contact: {
       phone: '1544-7777',
       hours: '전화상담 평일 09:00~18:00(주말·공휴일 휴무), 제품·서비스 긴급 문의는 24시간',
@@ -104,12 +104,12 @@ export const ERROR_CODE_EDITORIAL: Record<string, ErrorCodeEditorial> = {
     sources: [
       {
         url: 'https://www.lge.co.kr/support/product-T873MEE111',
-        title: 'T873MEE111 모델별 공용 설명서 연결',
+        title: 'T873MEE111 공용 설명서 6·7쪽 안전 지침과 14~15쪽 고장 감지',
         publisher: 'LG전자',
       },
       {
         url: 'https://www.lge.co.kr/support/product-S834MWW1D',
-        title: 'S834MWW1D 모델별 공용 설명서 연결',
+        title: 'S834MWW1D 공용 설명서 6·7쪽 안전 지침과 14~15쪽 고장 감지',
         publisher: 'LG전자',
       },
       {
@@ -238,7 +238,7 @@ export const ERROR_CODE_EDITORIAL: Record<string, ErrorCodeEditorial> = {
     // 이력: 2026-10-02 Error 2·3·12(S8)·15·21(Curv) 제거, Error 9를 필터 자석 안내로 정정. 2026-10-08 공식 문서에 없는 원인 추정(가구 밑 끼임·반사 바닥재·베어링 마모) 삭제, 두 모델 안내 병합, Curv Error 9와 두 모델 Error 7·10·18 추가(pass3/sources/errorcodes-roborock-s8-curv.txt).
     // 2026-10-29: Error 4의 원문에 없는 「청소 금지 구역 지정」 삭제, S7 Error 4(낭떠러지 센서) 추가(skmagic-cuckoo-roborock.md).
     covers:
-      'S8 Pro Ultra와 Qrevo Curv의 모델별 공식 문제 해결 문서(미국 지역판)에서 Error 1·4·5·7·9·10·13·18의 확인 순서를 대조했습니다. 두 문서의 문구가 같아 두 모델에 같은 안내를 싣습니다. Error 8은 확인 대상이 불명확해 싣지 않았습니다. 범퍼 Error 2와 낭떠러지 센서 Error 4(S7)는 별도 S7 공식 설명서에서 확인해 S7로 범위를 제한했습니다. S8 Pro Ultra·Qrevo Curv의 설명서에는 번호별 오류 표가 없어 두 모델에 Error 2를 적용하지 않습니다. AS 전화 1566-5534는 로보락 코리아 서비스·보증 안내 페이지의 번호입니다.',
+      'S8 Pro Ultra와 Qrevo Curv의 모델별 공식 문제 해결 문서(미국 지역판)에서 Error 1·4·5·7·9·10·13·18의 확인 순서를 대조했습니다. 청소 전 전원 끄기와 도크 플러그 분리는 Qrevo Curv 영문 설명서 4쪽을 근거로 살림랩이 다른 모델에도 적용한 안전 기준입니다. Error 8은 확인 대상이 불명확해 싣지 않았습니다. 범퍼 Error 2와 낭떠러지 센서 Error 4(S7)는 별도 S7 공식 설명서에서 확인해 S7로 범위를 제한했습니다. S8 Pro Ultra·Qrevo Curv의 설명서에는 번호별 오류 표가 없어 두 모델에 Error 2를 적용하지 않습니다. AS 전화 1566-5534는 로보락 코리아 서비스·보증 안내 페이지의 번호입니다.',
     contact: {
       phone: '1566-5534',
       note: '같은 페이지에 AS 이메일 접수(support@roborock.co.kr)도 안내합니다.',
@@ -246,6 +246,11 @@ export const ERROR_CODE_EDITORIAL: Record<string, ErrorCodeEditorial> = {
       checkedAt: '2026-10-11',
     },
     sources: [
+      {
+        url: 'https://support.roborock.com/hc/de/article_attachments/46140272042393',
+        title: 'Qrevo Curv 영문 설명서 4쪽 안전 지침과 11쪽 접점·센서 관리',
+        publisher: 'Roborock',
+      },
       {
         url: 'https://help.roborock.com/us/product/s8-pro-ultra-message?category=troubleshooting',
         title: 'S8 Pro Ultra 모델별 문제 해결',
@@ -305,7 +310,7 @@ export const ERROR_CODE_EDITORIAL: Record<string, ErrorCodeEditorial> = {
     // 나란히 표기, 97에 IoT 추가, E204~E234 원인을 설명서 25쪽 「센서부 이상」으로, E106·21·E621의 원문 없는 재가동 안내와
     // E622의 막힘 뚫기 전제 삭제, 04/05에 IN AD(설명서 E2 04·E2 05) 추가(research/evidence/2026-10-29/error-actions/boilers.md).
     covers:
-      '귀뚜라미 공식 자가진단(krb.co.kr/self)의 가스보일러 제품군 페이지 6개 — 거꾸로IN, 거꾸로 IN AD, 거꾸로IIHi, 4번 타는, 거꾸로 IoT 콘덴싱, AST 콘덴싱 — 와 같은 제품군의 사용설명서(귀뚜라미 다운로드 센터)에서 코드별 뜻과 조치를 확인했습니다. 같은 번호도 제품군마다 뜻이 달라(98은 IN·IIHi 물 부족·IoT 과열, 10은 IoT 송풍기 회전수) 항목을 나누고 확인된 제품군을 각 항목에 적었습니다. 거꾸로 IN AD의 10은 자가진단 페이지(센서부 이상)와 설명서(배풍기 회전수 낮음)가 서로 달라 두 원문을 함께 적었습니다. AST 콘덴싱의 E204·E214·E224·E234는 자가진단 페이지 설명이 송풍기 회전수로 어긋나 있어 설명서(센서부 이상)를 따랐습니다. 모델 번호가 아니라 제품군 단위 안내이며, 기름·전기보일러는 다루지 않습니다.',
+      '귀뚜라미 공식 자가진단(krb.co.kr/self)의 가스보일러 제품군 페이지 6개 — 거꾸로IN, 거꾸로 IN AD, 거꾸로IIHi, 4번 타는, 거꾸로 IoT 콘덴싱, AST 콘덴싱 — 와 같은 제품군의 사용설명서(귀뚜라미 다운로드 센터)에서 코드별 뜻과 조치를 확인했습니다. 98의 셋째 항목은 거꾸로 콘덴싱·NEW콘덴싱·하이핀 페이지에서 확인했습니다. 같은 번호도 제품군마다 뜻이 달라(98은 IN·IIHi 물 부족, IoT 과열, 콘덴싱·NEW콘덴싱·하이핀 과열안전장치 또는 지진감지센서 작동, 10은 IoT 송풍기 회전수) 항목을 나누고 확인된 제품군을 각 항목에 적었습니다. 거꾸로 IN AD의 10은 자가진단 페이지(센서부 이상)와 설명서(배풍기 회전수 낮음)가 서로 달라 두 원문을 함께 적었습니다. AST 콘덴싱의 E204·E214·E224·E234는 자가진단 페이지 설명이 송풍기 회전수로 어긋나 있어 설명서(센서부 이상)를 따랐습니다. 모델 번호가 아니라 제품군 단위 안내이며, 기름·전기보일러는 다루지 않습니다.',
     contact: {
       phone: '1588-9000',
       hours: '11~2월 24시간 · 3·10월 평일 08:00~18:00, 토·일·공휴일 09:00~18:00 · 4~9월 평일 09:00~18:00, 토요일 09:00~13:00(일요일·공휴일 휴무)',
@@ -316,6 +321,21 @@ export const ERROR_CODE_EDITORIAL: Record<string, ErrorCodeEditorial> = {
       {
         url: 'https://krb.co.kr/',
         title: '귀뚜라미보일러 고객센터 번호·상담시간(메인 하단 표, 2026-10-11 확인)',
+        publisher: '귀뚜라미',
+      },
+      {
+        url: 'https://krb.co.kr/self/351',
+        title: '거꾸로 콘덴싱 코드 98 대조',
+        publisher: '귀뚜라미',
+      },
+      {
+        url: 'https://krb.co.kr/self/349',
+        title: '거꾸로 NEW콘덴싱 코드 98 대조',
+        publisher: '귀뚜라미',
+      },
+      {
+        url: 'https://krb.co.kr/self/358',
+        title: '거꾸로 하이핀 코드 98 대조',
         publisher: '귀뚜라미',
       },
       {

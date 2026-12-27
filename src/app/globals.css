@@ -5,9 +5,122 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, 'Liberation Mono', monospace;
+  /*
+   * 2026-12-27 개편 (docs/adsense-2026-12-27/DECISIONS.md D4)
+   * 뜻이 있는 이름만 새로 쓴다: ink 글자·표시창 면 / sub 출처·날짜 / mark 원문을 그대로 옮긴 말 /
+   * stop 사용 중지 조건 / steel 보조 면 / line 입력창·명판 선 / hair 구분선 / lit·unlit 표시창 획.
+   */
+  --color-ink: #1b1e23;
+  --color-sub: #59616b;
+  --color-mark: #ffe14d;
+  --color-stop: #b3261e;
+  --color-steel: #eceef0;
+  --color-line: #7b8490;
+  --color-hair: #cfd4da;
+  --color-lit: #f1f3ee;
+  --color-unlit: #30353d;
+
+  /* IBM Plex Sans KR 두 굵기(400·700)만 받는다. 600을 부르면 브라우저가 700을 쓴다. 고정폭 글꼴은 쓰지 않는다. */
+  --font-sans: var(--font-plex), 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-mono: var(--font-sans);
   --font-heading: var(--font-sans);
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.6;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.65;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.75;
+
+  /* 기존 화면이 쓰는 회색·파랑·주황 유틸리티를 새 색에 잇는다. 새 코드에서는 위의 이름을 쓴다.
+     주황·노랑·초록은 뜻 없이 쓰이던 색이라 무채색으로 모으고, 빨강은 중지 색 하나로 모은다. */
+  --color-gray-50: #f4f5f6;
+  --color-gray-100: #eceef0;
+  --color-gray-200: #cfd4da;
+  --color-gray-300: #b3bac2;
+  --color-gray-400: #68717c;
+  --color-gray-500: #59616b;
+  --color-gray-600: #4c545d;
+  --color-gray-700: #2f343b;
+  --color-gray-800: #24282e;
+  --color-gray-900: #1b1e23;
+  --color-gray-950: #1b1e23;
+  --color-blue-50: #f4f5f6;
+  --color-blue-100: #eceef0;
+  --color-blue-200: #cfd4da;
+  --color-blue-300: #7b8490;
+  --color-blue-400: #59616b;
+  --color-blue-500: #1b1e23;
+  --color-blue-600: #1b1e23;
+  --color-blue-700: #1b1e23;
+  --color-blue-800: #1b1e23;
+  --color-blue-900: #1b1e23;
+  --color-blue-950: #1b1e23;
+  --color-orange-50: #f4f5f6;
+  --color-orange-100: #eceef0;
+  --color-orange-200: #cfd4da;
+  --color-orange-300: #7b8490;
+  --color-orange-400: #59616b;
+  --color-orange-500: #1b1e23;
+  --color-orange-600: #1b1e23;
+  --color-orange-700: #1b1e23;
+  --color-orange-800: #1b1e23;
+  --color-orange-900: #1b1e23;
+  --color-orange-950: #1b1e23;
+  --color-amber-50: #f4f5f6;
+  --color-amber-100: #eceef0;
+  --color-amber-200: #cfd4da;
+  --color-amber-300: #7b8490;
+  --color-amber-400: #59616b;
+  --color-amber-500: #1b1e23;
+  --color-amber-600: #1b1e23;
+  --color-amber-700: #1b1e23;
+  --color-amber-800: #1b1e23;
+  --color-amber-900: #1b1e23;
+  --color-amber-950: #1b1e23;
+  --color-yellow-50: #f4f5f6;
+  --color-yellow-100: #eceef0;
+  --color-yellow-200: #cfd4da;
+  --color-yellow-300: #7b8490;
+  --color-yellow-400: #59616b;
+  --color-yellow-500: #1b1e23;
+  --color-yellow-600: #1b1e23;
+  --color-yellow-700: #1b1e23;
+  --color-yellow-800: #1b1e23;
+  --color-yellow-900: #1b1e23;
+  --color-yellow-950: #1b1e23;
+  --color-green-50: #f4f5f6;
+  --color-green-100: #eceef0;
+  --color-green-200: #cfd4da;
+  --color-green-300: #7b8490;
+  --color-green-400: #59616b;
+  --color-green-500: #1b1e23;
+  --color-green-600: #1b1e23;
+  --color-green-700: #1b1e23;
+  --color-green-800: #1b1e23;
+  --color-green-900: #1b1e23;
+  --color-green-950: #1b1e23;
+  --color-emerald-50: #f4f5f6;
+  --color-emerald-100: #eceef0;
+  --color-emerald-200: #cfd4da;
+  --color-emerald-300: #7b8490;
+  --color-emerald-400: #59616b;
+  --color-emerald-500: #1b1e23;
+  --color-emerald-600: #1b1e23;
+  --color-emerald-700: #1b1e23;
+  --color-emerald-800: #1b1e23;
+  --color-emerald-900: #1b1e23;
+  --color-emerald-950: #1b1e23;
+  --color-red-50: #ffffff;
+  --color-red-100: #ffffff;
+  --color-red-200: #b3261e;
+  --color-red-300: #b3261e;
+  --color-red-400: #b3261e;
+  --color-red-500: #b3261e;
+  --color-red-600: #b3261e;
+  --color-red-700: #b3261e;
+  --color-red-800: #b3261e;
+  --color-red-900: #b3261e;
+  --color-red-950: #b3261e;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -37,13 +150,14 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* 표시창 6px, 입력창·버튼 4px, 나머지는 각지게 둔다 */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
 }
 
 :root {
@@ -91,7 +205,55 @@
   }
   html {
     @apply font-sans;
+    scroll-padding-top: 1.5rem;
   }
+  body {
+    @apply text-base text-ink;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+  /* 링크는 색이 아니라 밑줄로 알린다. 밑줄이 필요 없는 버튼·메뉴에는 no-underline을 붙인다. */
+  main a {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+  main a:hover {
+    text-decoration-thickness: 3px;
+  }
+  main a:is([class*='bg-gray-9'], [class*='bg-blue-6'], [class*='bg-blue-7'], [class*='bg-ink']) {
+    text-decoration-line: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-mark);
+  }
+  mark {
+    background: var(--color-mark);
+    color: var(--color-ink);
+    padding: 0.08em 0.16em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+@layer components {
+  /* 도해 SVG 안의 글자와 선. FigureFrame이 감싼 svg에 class="fig"를 붙여 쓴다. */
+  .fig { display: block; width: 100%; height: auto; font-family: inherit; }
+  .fig text { fill: var(--color-ink); }
+  .fig .fig-sub { fill: var(--color-sub); }
+  .fig .fig-strong { font-weight: 700; }
+  .fig .fig-axis { stroke: var(--color-ink); stroke-width: 2; fill: none; }
+  .fig .fig-dash { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+  .fig .fig-area { fill: #c3cad1; }
+  .fig .fig-solid { fill: var(--color-ink); }
+  .fig .fig-stop { fill: var(--color-stop); }
+  .fig .fig-mark { fill: var(--color-mark); }
 }
 
 @media print {

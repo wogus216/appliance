@@ -51,7 +51,7 @@ export function householdCareRecord(rows: HouseholdCareRow[], recordedAt?: strin
     ...(recordedAt ? [`기록일: ${recordedAt}`] : []),
     `날짜 표시: ${valueTag('calculated')} 사용자가 입력한 마지막 관리일 + 설명서 주기 · ${valueTag('entered')} 사용자가 정한 확인일`,
     ...rows.map((row) => `${row.overdue ? '[기준일 지남] ' : ''}${valueTag(row.item.interval ? 'calculated' : 'entered')} ${row.dueDate} · ${row.product.title} ${row.product.modelNumber} · ${row.item.title}${row.item.interval ? `\n마지막 관리일: ${row.lastCareDate}` : ''}\n${row.basis}\n${row.item.sourceUrl}`),
-    '날짜 주기가 없는 항목은 사용자가 정한 확인일입니다. 사용 환경과 제품 상태에 따라 설명서 전체 절차를 확인하세요.',
+    '자동 계산을 지원하지 않는 항목은 사용자가 정한 확인일입니다. 사용 환경과 제품 상태에 따라 설명서 전체 절차를 확인하세요.',
     'https://salimlab.kr/tools/household-care',
   ].join('\n\n');
 }

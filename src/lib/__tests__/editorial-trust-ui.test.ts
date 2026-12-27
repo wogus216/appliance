@@ -185,7 +185,7 @@ describe.skipIf(!hasBuild)('빌드된 HTML 전수 검사', () => {
   const pages = hasBuild ? allBuiltHtml() : [];
 
   it('페이지가 실제로 생성되어 있다', () => {
-    expect(pages.length).toBe(28);
+    expect(pages.length).toBe(35);
   });
 
   it('href="#" 링크가 한 개도 없다', () => {

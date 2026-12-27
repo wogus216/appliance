@@ -2,39 +2,64 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_NAME, SITE_DESCRIPTION } from '@/lib/constants';
 import { buildOpenGraph } from '@/lib/metadata';
+import { AdSenseScript } from '@/components/adsense-script';
 import { ErrorCodeFinder } from '@/components/home/error-code-finder';
+import { ReadingList } from '@/components/home/reading-list';
+import { SameCodeCases } from '@/components/home/same-code-cases';
+import { ModelCodeLookup } from '@/components/error-codes/model-code-lookup';
 import { getErrorCodeDirectory, resolvePopularCodes } from '@/lib/error-codes';
+import { getErrorCodeLookupBrands } from '@/lib/data/error-codes/lookup';
+import { getIndexableBlogPosts } from '@/lib/blog';
 
 export const metadata: Metadata = {
   title: SITE_NAME, description: SITE_DESCRIPTION, alternates: { canonical: '/' },
   openGraph: buildOpenGraph({ title: SITE_NAME, description: SITE_DESCRIPTION, url: '/' }),
 };
 
+const TOOLS = [
+  ['/tools/repair-replace', '수리 견적과 교체 비용 비교', '받은 견적과 새 제품 가격을 적고, 빠진 비용과 물어볼 것을 챙깁니다.'],
+  ['/tools/household-care', '구입일·수리·상담 기록', '제품별 기록과 관리 날짜를 이 브라우저에 모아 둡니다.'],
+  ['/tools/care-plan', '다음 관리 날짜 정하기', '일부 항목은 설명서 주기로 계산하고 나머지는 날짜를 직접 정합니다.'],
+];
+
 export default function HomePage() {
+  const posts = getIndexableBlogPosts();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-      <header className="mb-10 max-w-3xl">
-        <h1 className="text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">가전에 뜬 에러코드,<br className="hidden sm:block" /> 무엇부터 확인할까요?</h1>
-        <p className="mt-5 max-w-prose leading-relaxed text-gray-700">제품군과 브랜드를 골라 표시의 뜻, 직접 확인할 수 있는 범위, 사용을 멈추고 문의해야 할 조건을 찾으세요. 제조사 설명서·서비스 자료의 적용 모델과 출처를 함께 확인할 수 있습니다.</p>
-        <p className="mt-4 text-sm leading-relaxed text-gray-600">누수·연기·타는 냄새·가스 냄새가 있으면 코드 검색보다 안전 확보와 제조사·긴급기관 문의가 먼저입니다. 위험한 부품을 분해하거나 전원을 반복해서 켜지 마세요.</p>
-        <Link href="/error-codes#model-code-lookup" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">모델명과 코드로 찾기</Link>
-      </header>
-      <div id="home-error-finder" className="scroll-mt-24"><ErrorCodeFinder directory={getErrorCodeDirectory()} popular={resolvePopularCodes()} /></div>
-      <section aria-labelledby="next-step-heading" className="border-t pt-8">
-        <h2 id="next-step-heading" className="text-2xl font-bold text-gray-900">확인한 다음에 할 일</h2>
-        <ul className="mt-5 divide-y divide-gray-200">
-          {[
-            ['/tools/repair-replace', '수리 견적과 교체 비용 비교', '받은 견적과 새 제품 가격을 적고, 빠진 비용과 보증·진단 질문을 챙기세요.'],
-            ['/tools/household-care', '구입일·수리·상담 기록 보관', '지원 모델의 관리 날짜와 제품별 상담 내용을 이 브라우저에 모아 두세요.'],
-            ['/tools/care-plan', '다음 관리 날짜 정하기', '지원 모델의 공식 관리 주기를 확인하고 달력에 남기세요.'],
-          ].map(([href, title, description]) => <li key={href} className="py-5"><Link href={href} className="inline-flex min-h-11 items-center font-semibold text-blue-700 underline underline-offset-4">{title}</Link><p className="mt-1 max-w-prose text-sm leading-relaxed text-gray-700">{description}</p></li>)}
-        </ul>
-      </section>
-      <section aria-labelledby="washer-guide-heading" className="mt-8 border-t pt-8">
-        <h2 id="washer-guide-heading" className="text-xl font-bold text-gray-900">삼성 세탁기 표시를 찾고 있나요?</h2>
-        <p className="mt-3 max-w-prose leading-relaxed text-gray-700">4C·5C·UE·dC·LC 공통 안내와 정확한 모델 설명서의 범위를 구분해 읽고, 직접 확인할 것과 상담할 것을 정리했습니다.</p>
-        <Link href="/blog/samsung-washer-check-codes" className="mt-3 inline-flex min-h-11 items-center font-semibold text-blue-700 underline underline-offset-4">삼성 세탁기 점검 안내 보기</Link>
-      </section>
-    </div>
+    <>
+      <AdSenseScript />
+      <div className="mx-auto max-w-[1160px] px-5 pt-6 pb-8 md:pt-8 md:pb-9">
+        <h1 className="text-[2rem] leading-[1.28] font-bold md:text-[2.75rem]">가전 에러코드,<br />모델마다 뜻이 다릅니다</h1>
+        <p className="mt-3 max-w-[42rem] md:text-lg">살림랩은 화면의 코드와 라벨의 숫자를 제조사 설명서, 정부 고시와 대조합니다.</p>
+        <ModelCodeLookup brands={getErrorCodeLookupBrands()} />
+        <p className="mt-3">가스 냄새·연기·누수가 있으면 검색보다 안전 확보와 신고가 먼저입니다.</p>
+      </div>
+
+      <SameCodeCases posts={posts} />
+      <ReadingList posts={posts} />
+
+      <div className="mx-auto grid max-w-[1160px] gap-x-20 gap-y-14 px-5 pt-16 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
+        <div id="home-error-finder" className="scroll-mt-6">
+          <ErrorCodeFinder directory={getErrorCodeDirectory()} popular={resolvePopularCodes()} />
+        </div>
+        <div>
+          <section aria-labelledby="next-step-heading">
+            <h2 id="next-step-heading" className="text-2xl font-bold">확인한 다음에 쓰는 도구</h2>
+            <ul className="mt-3 border-t border-hair">
+              {TOOLS.map(([href, title, description]) => (
+                <li key={href} className="border-b border-hair py-3.5">
+                  <Link href={href} className="font-bold">{title}</Link>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="who-heading" className="mt-12">
+            <h2 id="who-heading" className="text-2xl font-bold">누가 대조하나요</h2>
+            <p className="mt-3">필명 산초, 개발자입니다. 설명서와 서비스 안내, 정부 고시를 나란히 놓고 읽습니다. 직접 수리하거나 측정한 글은 아닙니다.</p>
+            <p className="mt-2"><Link href="/about#operator">운영자 소개</Link></p>
+          </section>
+        </div>
+      </div>
+    </>
   );
 }

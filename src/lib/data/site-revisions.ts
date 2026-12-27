@@ -41,6 +41,25 @@ export interface SiteRevision {
 
 export const SITE_REVISIONS: SiteRevision[] = [
   {
+    // 배포가 이 날짜를 넘기면 실제 배포일로 바꾼다(새 글의 publishedAt·updatedAt과 LATEST_EXPECTED_LASTMOD도 함께).
+    date: '2026-12-27',
+    // 운영 25쪽(2026-12-27 저장)과 새 빌드의 <main>을 scripts/changed-pages.mjs로 대조했다. 남은 기존 24쪽 중 23쪽이 바뀌고
+    // 글 8편이 새로 실렸다. /tools/repair-replace는 본문이 같아 넣지 않는다. 하이얼 허브는 F25 상세로 합쳤다.
+    affects: [
+      '/', '/error-codes',
+      '/error-codes/Samsung', '/error-codes/LG', '/error-codes/SKMagic', '/error-codes/Roborock',
+      '/error-codes/Cuckoo', '/error-codes/Kiturami', '/error-codes/Navien',
+      '/error-codes/SKMagic/dishwasher/e4', '/error-codes/Cuckoo/dishwasher/e4', '/error-codes/Haier/air-conditioner/f25',
+      '/tools', '/tools/care-plan', '/tools/household-care',
+      '/about', '/editorial-policy', '/methodology', '/contact', '/privacy', '/terms',
+      '/blog', '/blog/samsung-washer-check-codes',
+      '/blog/restart-after-error-code', '/blog/kiturami-codes-by-product', '/blog/dishwasher-codes-cuckoo-skmagic',
+      '/blog/fridge-monthly-kwh-measurement', '/blog/dehumidifier-liters-measurement', '/blog/air-purifier-area-numbers',
+      '/blog/robot-vacuum-suction-numbers', '/blog/dishwasher-water-per-person',
+    ],
+    note: '화면 전체를 새로 설계했다. 홈에 검색 폼과 같은 코드가 모델마다 갈리는 사례를 놓고, 허브의 근거를 제품군별로 묶었다. 가스 경보와 식기세척기 누수의 행동 순서를 고쳤다. 귀뚜라미 25개 제품군의 번호를 검색에 연결하고, 하이얼 허브를 F25 상세로 합쳤다. 글 3편을 새로 쓰고 숫자 해설 5편을 다시 써서 실었다.',
+  },
+  {
     date: '2026-11-29',
     affects: ['/error-codes'],
     note: 'SK매직 식기세척기 E4에서 공식 FAQ에 모델명이 명시된 일곱 가지를 검색과 목록에 연결하고 점검 중단 기준을 표시했다.',

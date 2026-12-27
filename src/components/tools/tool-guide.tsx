@@ -22,11 +22,11 @@ export function GuidePart({ title, wide, children }: { title: string; wide?: boo
 
 /** 코드의 실제 식을 그대로 옮긴 줄. */
 export function Formula({ children }: { children: ReactNode }) {
-  return <p data-formula className="rounded-lg border border-violet-200 bg-violet-50 px-4 py-3 font-semibold text-violet-950">{children}</p>;
+  return <p data-formula className="bg-steel px-4 py-3 font-bold text-ink">{children}</p>;
 }
 
 export function GuideExample({ title, children }: { title: string; children: ReactNode }) {
-  return <div data-example className="rounded-lg border border-orange-300 bg-orange-50 p-4 text-orange-950">
+  return <div data-example className="border border-line p-4">
     <p className="font-semibold text-orange-950">{title} <ValueBadge kind="example" /></p>
     <div className="mt-2 space-y-2">{children}</div>
   </div>;
@@ -36,15 +36,15 @@ export function GuideList({ items }: { items: ReactNode[] }) {
   return <ul className="list-disc space-y-2 pl-5">{items.map((item, index) => <li key={index}>{item}</li>)}</ul>;
 }
 
-/** 좁은 화면에서는 표 안에서만 가로로 밀린다. 페이지 전체는 넘치지 않는다. */
+/** 좁은 화면에서는 가로로 밀지 않고 줄마다 항목 이름을 붙여 세로로 쌓는다. */
 export function GuideTable({ caption, head, rows }: { caption: string; head: ReactNode[]; rows: ReactNode[][] }) {
-  return <div className="overflow-x-auto">
-    <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
+  return <div>
+    <table className="w-full border-collapse text-left text-sm max-sm:block [&_tbody]:max-sm:block">
       <caption className="sr-only">{caption}</caption>
-      <thead><tr className="border-b border-gray-300 text-gray-700">{head.map((cell, index) => <th key={index} scope="col" className="py-2 pr-3 align-bottom font-semibold">{cell}</th>)}</tr></thead>
-      <tbody>{rows.map((row, rowIndex) => <tr key={rowIndex} className="border-b border-gray-200 align-top">{row.map((cell, index) => index === 0
-        ? <th key={index} scope="row" className="py-2 pr-3 font-semibold text-gray-900">{cell}</th>
-        : <td key={index} className="py-2 pr-3 tabular-nums text-gray-800">{cell}</td>)}</tr>)}</tbody>
+      <thead className="max-sm:sr-only"><tr className="border-b border-gray-300 text-gray-700">{head.map((cell, index) => <th key={index} scope="col" className="py-2 pr-3 align-bottom font-semibold">{cell}</th>)}</tr></thead>
+      <tbody>{rows.map((row, rowIndex) => <tr key={rowIndex} className="border-b border-gray-200 align-top max-sm:block max-sm:py-2">{row.map((cell, index) => index === 0
+        ? <th key={index} scope="row" className="py-2 pr-3 font-semibold text-gray-900 max-sm:block max-sm:py-0.5">{cell}</th>
+        : <td key={index} data-label={typeof head[index] === 'string' ? head[index] : undefined} className="py-2 pr-3 tabular-nums text-gray-800 max-sm:block max-sm:py-0.5 max-sm:data-label:before:mr-2 max-sm:data-label:before:text-sub max-sm:data-label:before:content-[attr(data-label)]">{cell}</td>)}</tr>)}</tbody>
     </table>
   </div>;
 }

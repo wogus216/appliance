@@ -14,6 +14,7 @@ import { MobileNav } from '@/components/mobile-nav';
 import { getAppliancesByBrand } from '@/lib/data/appliances';
 import { getBrandErrorCodes, getErrorCodeBrands } from '@/lib/error-codes';
 import { getEntryActionGuides, hubActionAnchor } from '@/lib/data/error-codes/action-guides';
+import { displayActionModel } from '@/lib/error-action';
 
 /**
  * 2026-10-30: 네이버 클릭의 대부분이 들어오는 에러코드 페이지에서 도구로 가는 링크가 0개였고, 머리말·꼬리말에도 없었다.
@@ -86,7 +87,7 @@ describe('브랜드 페이지의 모델별 조치', () => {
           expect(block.contains(card), guide.id).toBe(true);
           expect(card.querySelector('ol li'), guide.id).not.toBeNull();
           for (const model of guide.models) {
-            expect(card.textContent, guide.id).toContain(model.model);
+            expect(card.textContent, guide.id).toContain(displayActionModel(model.model));
             expect(Array.from(card.querySelectorAll('a')).some((link) => link.href === model.manualUrl), model.model).toBe(true);
           }
         }
@@ -96,13 +97,14 @@ describe('브랜드 페이지의 모델별 조치', () => {
 
   it('로보락 Error 4 바로가기는 각 모델의 코드와 안내로 연결된다', async () => {
     const content = await hubDocument('Roborock');
-    for (const [anchor, label, cardId] of [
-      ['robot-vacuum-error-4', 'Error 4 · S8 Pro Ultra / Qrevo Curv', 'action-roborock-error4'],
-      ['robot-vacuum-error-4-2', 'Error 4 · S7', 'action-roborock-s7-error4'],
+    // 2026-12-27: 목차가 모델 이름 뒤에 뜻도 한 줄 보여준다
+    for (const [anchor, label, meaning, cardId] of [
+      ['robot-vacuum-error-4', 'Error 4 · S8 Pro Ultra / Qrevo Curv', '낭떠러지(낙하 방지) 센서 점검으로 청소 중단', 'action-roborock-error4'],
+      ['robot-vacuum-error-4-2', 'Error 4 · S7', '낭떠러지(추락 방지) 센서 오류', 'action-roborock-s7-error4'],
     ]) {
       const link = content.querySelector(`nav a[href="#${anchor}"]`);
-      expect(link?.textContent).toBe(label);
-      expect(link?.getAttribute('aria-label')).toBe(label);
+      expect(link?.textContent).toBe(`${label}${meaning}`);
+      expect(link?.getAttribute('aria-label')).toBe(`${label} · ${meaning}`);
       expect(content.getElementById(anchor)?.contains(content.getElementById(cardId))).toBe(true);
     }
   });
@@ -141,8 +143,9 @@ describe('브랜드 페이지의 모델별 조치', () => {
 
   it('귀뚜라미 98은 제품군별 링크를 쓰고, 나비엔 Er28은 조치와 출처가 각각 한곳에 있다', async () => {
     const kiturami = await hubDocument('Kiturami');
-    expect(kiturami.querySelector('nav a[href="#gas-boiler-98"]')?.getAttribute('aria-label')).toBe('98 · 거꾸로IN / 거꾸로IIHi');
-    expect(kiturami.querySelector('nav a[href="#gas-boiler-98-2"]')?.getAttribute('aria-label')).toBe('98 · 거꾸로 IoT 콘덴싱');
+    expect(kiturami.querySelector('nav a[href="#gas-boiler-98"]')?.getAttribute('aria-label')).toBe('98 · 거꾸로IN / 거꾸로IIHi · 물 부족 표시');
+    expect(kiturami.querySelector('nav a[href="#gas-boiler-98-2"]')?.getAttribute('aria-label')).toBe('98 · 거꾸로 IoT 콘덴싱 · 과열 안전장치 작동');
+    expect(kiturami.querySelector('nav a[href="#gas-boiler-98-3"]')?.getAttribute('aria-label')).toBe('98 · 거꾸로 콘덴싱 / 거꾸로 NEW콘덴싱 / 거꾸로 하이핀 · 과열 또는 지진 감지');
     const navien = await hubDocument('Navien');
     const er28 = navien.getElementById('gas-boiler-er28-e228')!;
     expect(er28.querySelector(':scope > ol')).toBeNull();

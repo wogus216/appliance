@@ -32,6 +32,9 @@ const OFFICIAL_DOMAINS = [
   'winix.com',
   'carrier.co.kr',
   'roborock.com',
+  'krb.co.kr', // 귀뚜라미 — 제품군별 자가진단·설명서 공식 발행처 (2026-12-27 원문 확인)
+  'navienhouse.com', // 경동나비엔 — 고객지원 가이드 공식 발행처 (2026-12-27 원문 확인)
+  'skintellixservice.com', // SK인텔릭스서비스 — SK매직 제품 공식 FAQ 발행처 (2026-12-27 등재)
   'ankerkorea.co.kr',
   'ylshop.co.kr', // QCY 국내 공식 수입사 스토어
   'pampers.com', // P&G 팸퍼스 소재 안내 원문 확인 (2026-11-02). 미국 설명을 국내 전제품으로 확대하지 않는다.
@@ -114,4 +117,9 @@ export function countCitableSources(sources: readonly SourceRef[] | undefined): 
     if (d) domains.add(d);
   }
   return domains.size;
+}
+
+/** 직접 연 공식 문서의 수. 한 제조사의 제품군별 문서를 서로 대조한 글을 알아보는 데 쓴다. */
+export function countOfficialDocuments(sources: readonly SourceRef[] | undefined): number {
+  return new Set((sources ?? []).map((s) => s.url).filter((url) => classifySourceUrl(url) === 'official')).size;
 }

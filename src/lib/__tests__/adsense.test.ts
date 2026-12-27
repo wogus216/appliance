@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ADSENSE_CLIENT_ID } from '@/lib/constants';
+import sitemap from '@/app/sitemap';
+import { ADSENSE_CLIENT_ID, SITE_URL } from '@/lib/constants';
 
 const ROOT = process.cwd();
 const APP_DIR = join(ROOT, 'src/app');
@@ -103,8 +104,12 @@ function appEntryFiles(): { route: string; file: string; source: string }[] {
 /** JSX로 광고 컴포넌트를 실제 렌더하는가. 주석 속 언급에 걸리지 않도록 태그 형태로 찾는다 */
 const RENDERS_AD = /<AdSenseScript\b/;
 
-/** 광고 스크립트를 넣기로 한 상세 글의 라우트. */
+/** 광고 스크립트를 넣기로 한 라우트(2026-12-27 결정 D8). 도구·정책·소개·문의·404는 제외한다. */
 const AD_BEARING_ROUTES = new Set([
+  'page.tsx',
+  'error-codes/page.tsx',
+  'error-codes/[brand]/page.tsx',
+  'blog/page.tsx',
   'error-codes/SKMagic/dishwasher/e4/page.tsx',
   'error-codes/Haier/air-conditioner/f25/page.tsx',
   'error-codes/Cuckoo/dishwasher/e4/page.tsx',
@@ -174,16 +179,17 @@ describe.skipIf(!hasBuild)('빌드 산출물 검증 (out/)', () => {
     expect(readFileSync(join(OUT, '404.html'), 'utf-8')).not.toContain('adsbygoogle');
   });
 
-  it('공개 HTML 중 검토한 상세 글 네 곳에만 광고 스크립트가 있다', () => {
-    const htmlFiles = readdirSync(OUT, { recursive: true, dirent: false })
+  it('사이트맵의 홈·에러코드·글 화면에만 광고 스크립트가 있다', () => {
+    const htmlFiles = (readdirSync(OUT, { recursive: true, withFileTypes: false }) as string[])
       .filter((file) => file.endsWith('.html'));
     const withAds = htmlFiles.filter((file) => readFileSync(join(OUT, file), 'utf-8').includes('adsbygoogle.js'));
-    expect(withAds.sort()).toEqual([
-      'blog/samsung-washer-check-codes.html',
-      'error-codes/Cuckoo/dishwasher/e4.html',
-      'error-codes/Haier/air-conditioner/f25.html',
-      'error-codes/SKMagic/dishwasher/e4.html',
-    ]);
+    const expected = sitemap()
+      .map((entry) => entry.url.slice(SITE_URL.length).replace(/^\//, ''))
+      .filter((path) => path === '' || /^(error-codes|blog)(\/|$)/.test(path))
+      .map((path) => `${path || 'index'}.html`);
+    // 홈 1, 에러코드 모음 1, 허브 7(하이얼은 상세로 통합), 상세 3, 글 목록 1, 글 9
+    expect(expected).toHaveLength(22);
+    expect(withAds.sort()).toEqual(expected.sort());
   });
 
   it('소유권 확인 메타태그는 홈과 404에 남는다', () => {

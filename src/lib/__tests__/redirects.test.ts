@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getAllBrands } from '@/lib/data/appliances';
-import { getErrorCodeBrands } from '@/lib/error-codes';
+import { getErrorCodeBrands, getErrorCodeHubBrands } from '@/lib/error-codes';
 
 const rules = readFileSync('public/_redirects', 'utf8').split('\n')
   .map((line) => line.trim()).filter((line) => line && !line.startsWith('#'))
@@ -22,7 +22,20 @@ describe('없앤 오류 허브의 이동', () => {
 
   it('살아 있는 오류 허브는 이동 규칙에 걸리지 않는다', () => {
     const sources = new Set(rules.map(([source]) => source));
-    for (const brand of getErrorCodeBrands()) expect(sources.has(`/error-codes/${brand}`)).toBe(false);
+    for (const brand of getErrorCodeHubBrands()) expect(sources.has(`/error-codes/${brand}`)).toBe(false);
+  });
+
+  it('하이얼 허브의 옛 주소는 끝 슬래시와 코드 주소까지 한 번에 F25 상세로 간다', () => {
+    const f25 = '/error-codes/Haier/air-conditioner/f25';
+    expect(getErrorCodeHubBrands()).not.toContain('Haier');
+    for (const from of ['/error-codes/Haier', '/error-codes/Haier/', '/brand/Haier', '/brand/Haier/', '/error-codes/Haier/:code', '/error-codes/Haier/:code/']) {
+      expect(rules.find(([source]) => source === from), from).toEqual([from, f25, '301']);
+    }
+    // 먼저 적힌 규칙이 이긴다. 일반 규칙이 앞서면 허브를 거쳐 두 번 이동한다.
+    const at = (source: string) => rules.findIndex(([from]) => from === source);
+    expect(at('/error-codes/Haier/:code')).toBeLessThan(at('/error-codes/:brand/:code'));
+    expect(at('/error-codes/Haier/:code/')).toBeLessThan(at('/error-codes/:brand/:code/'));
+    expect(rules.some(([, to]) => to === '/error-codes/Haier')).toBe(false);
   });
 
   it('구체적인 이동 규칙이 패턴 규칙보다 먼저 온다', () => {

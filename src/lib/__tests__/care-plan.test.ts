@@ -6,9 +6,10 @@ import { UNVERIFIED_SLUGS } from '@/lib/data/appliances/unverified';
 import { CARE_PLAN_INTERVALS, CARE_PLAN_PRODUCTS } from '@/lib/data/care-plan';
 import {
   addCalendarDays, addCalendarMonths, calculateCarePlan, carePlanHref, carePlanIcs,
-  carePlanRecord, parseCareModel, type CarePlanInput,
+  carePlanRecord, isSelectableCareProduct, parseCareModel, type CarePlanInput,
 } from '@/lib/care-plan';
-import { CarePlanTool } from '@/components/tools/care-plan-tool';
+import { ErrorCodeNextTools } from '@/components/error-codes/next-tools';
+import CarePlanPage from '@/app/tools/care-plan/page';
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 
@@ -19,7 +20,7 @@ const outlet = coway.items.find((item) => item.id === 'outlet')!;
 const icebin = coway.items.find((item) => item.id === 'icebin')!;
 
 describe('공개 제품과 설명서 주기만 일정에 적용', () => {
-  it('34개 공개 모델만 정확히 한 번 등록하고 각 항목을 원문과 연결한다', () => {
+  it('기존 기록을 읽는 전체 목록에 34개 모델을 정확히 한 번 등록하고 각 항목을 원문과 연결한다', () => {
     expect(CARE_PLAN_PRODUCTS).toHaveLength(34);
     expect(new Set(CARE_PLAN_PRODUCTS.map((p) => p.modelNumber)).size).toBe(34);
     expect(CARE_PLAN_PRODUCTS.map((p) => p.slug).sort()).toEqual(allAppliances.map((p) => p.slug).sort());
@@ -37,6 +38,16 @@ describe('공개 제품과 설명서 주기만 일정에 적용', () => {
     expect(Object.keys(CARE_PLAN_INTERVALS).every((key) => definedKeys.includes(key))).toBe(true);
     expect(Object.keys(CARE_PLAN_INTERVALS)).toHaveLength(9);
     expect(CARE_PLAN_PRODUCTS.find((p) => p.modelNumber === 'RO585HGH')!.items.every((item) => !item.interval)).toBe(true);
+  });
+
+  it('보증 종료일과 자동 계산은 해당 모델의 지원 범위 안에서만 안내한다', () => {
+    const nextTools = (brand: string) => renderToStaticMarkup(createElement(ErrorCodeNextTools, { brand }));
+    for (const brand of ['Cuckoo', 'Roborock']) {
+      expect(nextTools(brand)).toContain('고시에서 품목별 기간을 확인한 경우에만 보증 종료일을 계산합니다.');
+    }
+    expect(nextTools('Cuckoo')).toContain('확인일을 직접 정합니다.');
+    expect(nextTools('Roborock')).toContain('일부 항목은 설명서 주기로');
+    expect(nextTools('Apple')).not.toContain('/tools/care-plan');
   });
 
   it('모델 주소는 정확 모델만 받고 개인 날짜를 넣지 않는다', () => {
@@ -66,8 +77,8 @@ describe('달력 날짜와 입력 경계', () => {
     expect(calculateCarePlan(outlet, { ...empty, purchaseDate: '2026-10-01' }, today).kind).toBe('empty');
   });
 
-  it('고정 주기가 없는 항목은 공식 주기로 계산하지 않고 사용자의 날짜만 받는다', () => {
-    expect(calculateCarePlan(icebin, empty, today)).toMatchObject({ kind: 'empty', message: expect.stringContaining('고정 주기') });
+  it('자동 계산을 지원하지 않는 항목은 설명서를 확인하고 직접 정하도록 안내한다', () => {
+    expect(calculateCarePlan(icebin, empty, today)).toMatchObject({ kind: 'empty', message: expect.stringContaining('자동 계산을 지원하지 않습니다. 모델 설명서를 확인하고 날짜를 직접 정하세요') });
     expect(calculateCarePlan(icebin, { ...empty, chosenDate: '2026-11-05' }, today)).toMatchObject({ kind: 'ready', dueDate: '2026-11-05', basis: expect.stringContaining('직접 정한') });
     expect(calculateCarePlan(icebin, { ...empty, chosenDate: '2026-10-20' }, today).kind).toBe('invalid');
   });
@@ -108,19 +119,32 @@ describe('사용자에게 남는 기록', () => {
     expect(record).toContain('[계산값] 확인 기준일: 2026-10-31');
     expect(record).toContain('날짜의 근거: [공식 자료]');
     expect(record).toContain(outlet.sourceUrl);
+    expect(record).not.toContain('/products/');
     const ics = carePlanIcs(coway, outlet, input, result, 'test-123', new Date('2026-10-28T00:00:00.000Z'));
     expect(ics).toContain('DTSTART;VALUE=DATE:20261031\r\n');
     expect(ics).toContain('DTEND;VALUE=DATE:20261101\r\n');
     expect(ics).toContain('UID:test-123@salimlab.kr');
     expect(ics).not.toContain('RRULE');
+    expect(ics.replace(/\r\n /g, '')).toContain(`URL:${outlet.sourceUrl}`);
     expect(ics).toContain('BEGIN:VEVENT');
     expect(ics).toContain('END:VCALENDAR\r\n');
     expect(ics.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75)).toBe(true);
   });
 
-  it('정적 첫 화면에서도 34개 모델과 근거 안내를 읽을 수 있다', () => {
-    const html = renderToStaticMarkup(createElement(CarePlanTool, { products: CARE_PLAN_PRODUCTS }));
-    expect(html.match(/<option value="/g)).toHaveLength(36);
+  it('일정표의 신규 선택은 25개 모델 80개 항목이고 자동 계산은 5개 모델 9개 항목이다', () => {
+    const html = renderToStaticMarkup(createElement(CarePlanPage));
+    const models = CARE_PLAN_PRODUCTS.filter(isSelectableCareProduct);
+    expect(models).toHaveLength(25);
+    const items = models.flatMap((product) => product.items);
+    expect(items).toHaveLength(80);
+    expect(models.filter((product) => product.items.some((item) => item.interval))).toHaveLength(5);
+    expect(items.filter((item) => item.interval)).toHaveLength(9);
+    expect(html).toContain('5개 모델의 9개 항목');
+    expect(html.match(/<option value="/g)).toHaveLength(models.length + 2);
+    for (const product of CARE_PLAN_PRODUCTS) {
+      const excluded = ['무선이어폰', 'TV'].includes(product.category);
+      expect(html.includes(`<option value="${product.modelNumber}"`), product.modelNumber).toBe(!excluded);
+    }
     expect(html).toContain('정확한 모델과 항목을 고르세요');
     expect(html).toContain('다음 확인 일정');
   });

@@ -7,8 +7,8 @@
 /brand/SKMagic/ /error-codes/SKMagic 301
 /brand/Cuckoo /error-codes/Cuckoo 301
 /brand/Cuckoo/ /error-codes/Cuckoo 301
-/brand/Haier /error-codes/Haier 301
-/brand/Haier/ /error-codes/Haier 301
+/brand/Haier /error-codes/Haier/air-conditioner/f25 301
+/brand/Haier/ /error-codes/Haier/air-conditioner/f25 301
 /brand/Roborock /error-codes/Roborock 301
 /brand/Roborock/ /error-codes/Roborock 301
 /brand/Kiturami /error-codes/Kiturami 301
@@ -34,8 +34,14 @@
 /error-codes/Winix/  /error-codes#support-Winix   301
 /error-codes/Xiaomi  /error-codes#support-Xiaomi  301
 /error-codes/Xiaomi/ /error-codes#support-Xiaomi  301
+# 2026-12-27: 하이얼은 실린 코드가 F25 하나라 허브와 상세의 내용이 겹쳤다. 허브를 없애고 상세로 보낸다.
+/error-codes/Haier   /error-codes/Haier/air-conditioner/f25   301
+/error-codes/Haier/  /error-codes/Haier/air-conditioner/f25   301
 # 에러코드 상세 페이지(254개)를 브랜드 허브로 통합했다. 코드 단위 앵커까지 보내지 않는 이유는
 # 같은 코드가 카테고리마다 의미가 달라 코드만으로는 앵커가 유일하지 않기 때문이다.
+# 하이얼 옛 상세가 허브를 한 번 더 거치지 않도록 일반 규칙보다 앞에 둔다.
+/error-codes/Haier/:code  /error-codes/Haier/air-conditioner/f25  301
+/error-codes/Haier/:code/  /error-codes/Haier/air-conditioner/f25  301
 /error-codes/:brand/:code  /error-codes/:brand  301
 # 끝 슬래시 변형은 별도 규칙이 필요하다. wrangler의 auto-trailing-slash는 실재하는 자산에만
 # 적용되고, 사라진 경로의 리다이렉트 매칭에는 관여하지 않아 이 줄이 없으면 404가 난다.

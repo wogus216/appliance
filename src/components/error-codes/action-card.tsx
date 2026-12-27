@@ -8,7 +8,9 @@ import { saveRepairHandoff } from '@/lib/repair-handoff';
 import {
   buildErrorActionSummary,
   getErrorActionAdvice,
+  getSafetySubject,
   matchActionModel,
+  showsStopConditions,
   type ErrorActionGuide,
   type ErrorActionInput,
 } from '@/lib/error-action';
@@ -133,8 +135,8 @@ export function ErrorActionCard({ guide, sectionId, headingLevel = 'h2' }: { gui
         )}
 
         <fieldset>
-          <legend className="text-sm font-semibold text-gray-900">타는 냄새·연기·젖은 전원 부근이 있나요?</legend>
-          <p id={fieldId('safety-help')} className="mt-2 text-sm text-gray-600">안전한 위치에서 확인한 상태를 골라 주세요.</p>
+          <legend className="text-sm font-semibold text-gray-900">{getSafetySubject(guide)}이 있나요?</legend>
+          <p id={fieldId('safety-help')} className="mt-2 text-sm text-gray-600">안전한 위치에서 확인한 상태를 골라 주세요. 하나라도 있으면 ‘있음’입니다.</p>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
             {([
               ['clear', '없음'], ['concern', '있음'], ['unknown', '확인 못함'],
@@ -149,7 +151,7 @@ export function ErrorActionCard({ guide, sectionId, headingLevel = 'h2' }: { gui
           </div>
           {input.safety === 'concern' && (
             <p role="alert" className="mt-2 text-sm font-semibold leading-relaxed text-red-800">
-              재시작을 멈추세요. 젖은 전원 부근에 접근하지 말고 공식 서비스에 점검을 요청하세요.
+              {advice.title}. {advice.steps[0]}
             </p>
           )}
         </fieldset>
@@ -206,6 +208,14 @@ export function ErrorActionCard({ guide, sectionId, headingLevel = 'h2' }: { gui
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-800">
             {advice.steps.map((step) => <li key={step}>{step}</li>)}
           </ul>
+          {model && showsStopConditions(advice) && !!guide.stopConditions?.length && (
+            <>
+              <p className="mt-4 text-sm font-semibold text-red-800">이럴 때는 멈추고 서비스에 연락</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-800">
+                {guide.stopConditions.map((stop) => <li key={stop}>{stop}</li>)}
+              </ul>
+            </>
+          )}
           <p className="mt-4 text-sm">
             <a href={guide.serviceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4">{guide.brand} 공식 서비스 안내 열기</a>
           </p>

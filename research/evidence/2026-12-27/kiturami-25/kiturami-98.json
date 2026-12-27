@@ -1,0 +1,61 @@
+[
+ {
+  "hub": "Kiturami",
+  "category": "가스보일러",
+  "code": "98",
+  "existsOnSite": true,
+  "decision": "card",
+  "noCardReason": "",
+  "productLines": [
+   "거꾸로 콘덴싱",
+   "거꾸로 NEW콘덴싱",
+   "거꾸로 하이핀"
+  ],
+  "models": [
+   {
+    "model": "거꾸로 콘덴싱 가스보일러(제품군)",
+    "manualUrl": "https://krb.co.kr/self/351",
+    "manualLabel": "귀뚜라미 자가진단 '거꾸로 콘덴싱' 에러코드 표",
+    "checkedAt": "2026-12-27"
+   },
+   {
+    "model": "거꾸로 NEW콘덴싱 가스보일러(제품군)",
+    "manualUrl": "https://krb.co.kr/self/349",
+    "manualLabel": "귀뚜라미 자가진단 '거꾸로 NEW콘덴싱' 에러코드 표",
+    "checkedAt": "2026-12-27"
+   },
+   {
+    "model": "거꾸로 하이핀 가스보일러(제품군)",
+    "manualUrl": "https://krb.co.kr/self/358",
+    "manualLabel": "귀뚜라미 자가진단 '거꾸로 하이핀' 에러코드 표",
+    "checkedAt": "2026-12-27"
+   }
+  ],
+  "actionType": "contact",
+  "title": "다시 켜지 말고 서비스에 문의하세요 (거꾸로 콘덴싱·NEW콘덴싱·하이핀)",
+  "steps": [
+   "원문에는 할 일이 없다. 재가동하지 않고 문의하라는 단계는 살림랩 기준이며 카드에 그렇게 밝힌다."
+  ],
+  "stopConditions": [
+   "98이 표시되면 다시 켜지 않는다(살림랩 기준)",
+   "거꾸로IN·거꾸로IIHi의 물 부족 조치를 적용하지 않는다"
+  ],
+  "observationHint": "예: 표시가 뜬 시각, 그때 지진이나 큰 흔들림이 있었는지.",
+  "serviceUrl": "https://krb.co.kr/as02",
+  "quotes": [
+   {
+    "where": "krb.co.kr/self/351 98 행",
+    "text": "버너및 배기과열안전장치 또는 지진감지센서가 작동된 상태입니다."
+   },
+   {
+    "where": "krb.co.kr/self/349 98 행",
+    "text": "배기과열안전장치 또는 지진감지센서가 작동된 상태입니다."
+   },
+   {
+    "where": "krb.co.kr/self/358 98 행",
+    "text": "버너과열안전장치 또는 지진감지센서가 작동된 상태 입니다."
+   }
+  ],
+  "siteTextIssues": []
+ }
+]

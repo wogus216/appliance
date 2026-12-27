@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { consumeRepairHandoff, repairNotebookModel, type RepairHandoff } from '@/lib/repair-handoff';
 import { ConsumerStandardInfo, WarrantyBasisFields } from '@/components/tools/consumer-standard-info';
 import { ValueBadge } from '@/components/tools/value-badge';
@@ -12,7 +12,7 @@ import {
   NOTEBOOK_PRODUCT_LIMIT, PURCHASE_PLACE_MAX, REPAIR_LIMIT, REPAIR_TEXT_MAX, isAirconProduct, newNotebookProduct,
   notebookStandardInput, notebookStandardItemId, repairTotalWon, type NotebookProduct, type RepairRecord,
 } from '@/lib/appliance-notebook';
-import type { CarePlanProduct } from '@/lib/care-plan';
+import { isSelectableCareProduct, type CarePlanProduct } from '@/lib/care-plan';
 import { resolveStandard } from '@/lib/consumer-standards';
 import { parseWon, repairReplaceHref } from '@/lib/repair-replace';
 
@@ -33,6 +33,7 @@ export function ApplianceNotebook({ catalog, products, today, newId, onChange }:
   catalog: CarePlanProduct[]; products: NotebookProduct[]; today: string; newId: () => string;
   onChange: (next: NotebookProduct[], message: string) => boolean;
 }) {
+  const selectable = useMemo(() => catalog.filter(isSelectableCareProduct), [catalog]);
   const [model, setModel] = useState('');
   const [message, setMessage] = useState('');
   const [drafts, setDrafts] = useState<Record<string, RepairDraft>>({});
@@ -44,13 +45,13 @@ export function ApplianceNotebook({ catalog, products, today, newId, onChange }:
     if (received.kind !== 'ready') { setConsultationMessage(received.kind === 'invalid' ? '전달된 상담 메모가 만료됐거나 유효하지 않습니다. 비교표에서 다시 전달하세요.' : '임시 상담 메모를 읽지 못했습니다. 기존 수첩은 그대로 사용할 수 있습니다.'); return; }
     setConsultation(received.draft);
     setSavedConsultation(null);
-    const matched = repairNotebookModel(received.draft.model, catalog);
+    const matched = repairNotebookModel(received.draft.model, selectable);
     if (matched) setModel(matched);
     setConsultationMessage(matched ? '상담한 모델을 선택했습니다. 기존 제품은 아래 기록을 확인하고, 새 제품은 ‘수첩에 추가’를 눌러 등록하세요.' : '상담한 모델이 수첩의 지원 목록에 없습니다. 비슷한 모델로 대신 등록하지 말고 아래 상담 메모를 복사해 보관하세요.');
-  }, [catalog]);
+  }, [selectable]);
   const draftOf = (id: string) => drafts[id] ?? emptyDraft;
   const setDraft = (id: string, next: Partial<RepairDraft>) => setDrafts((old) => ({ ...old, [id]: { ...(old[id] ?? emptyDraft), ...next } }));
-  const consultationModel = consultation ? repairNotebookModel(consultation.model, catalog) : undefined;
+  const consultationModel = consultation ? repairNotebookModel(consultation.model, selectable) : undefined;
 
   function saveReceivedConsultation() {
     if (!consultation || !consultationModel || savedConsultation === consultation.createdAt) return;
@@ -89,7 +90,7 @@ export function ApplianceNotebook({ catalog, products, today, newId, onChange }:
   return <section aria-labelledby="notebook-heading" className="mt-8 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 print:border-0 print:p-0">
     <NotebookConsultationSync onSync={receiveConsultation} />
     <h2 id="notebook-heading" className="text-xl font-bold">제품 기록: 구입·보증·수리 <span className="text-sm font-normal text-gray-600">{products.length}개 제품</span></h2>
-    <p className="mt-2 max-w-prose text-sm leading-relaxed text-gray-700 print:hidden">구입일과 보증서 날짜, 수리 내역을 제품마다 적어 둡니다. 공정위 소비자분쟁해결기준의 품목별 기간을 함께 보여 주고, 기산 날짜를 넣으면 종료일을 계산합니다(계산값). 관리 목록과 같은 브라우저 저장소에 남습니다.</p>
+    <p className="mt-2 max-w-prose text-sm leading-relaxed text-gray-700 print:hidden">구입일과 보증서 날짜, 수리 내역을 제품마다 적어 둡니다. 기준일을 입력하면 공정위 고시에서 기간을 확인한 품목에 한해 보증 종료일을 계산합니다. 관리 목록과 같은 브라우저 저장소에 남습니다.</p>
     {consultation && <div className="mt-4 rounded-lg border border-gray-300 bg-gray-50 p-4 print:hidden">
       <label htmlFor="notebook-consultation" className="block text-sm font-semibold">이어 받은 상담 메모 · 임시 표시</label>
       <p id="notebook-consultation-retention" className="mt-2 text-sm font-semibold leading-relaxed text-gray-900">별도로 저장하지 않으면 새로고침하거나 다시 방문할 때 이 임시 메모는 사라집니다. 지원 모델은 제품별 상담 기록에 저장하거나 복사·파일로 보관하세요.</p>
@@ -97,11 +98,11 @@ export function ApplianceNotebook({ catalog, products, today, newId, onChange }:
       <textarea id="notebook-consultation" aria-describedby="notebook-consultation-retention" readOnly value={consultation.summary} rows={6} className={field} />
       <ConsultationMemoActions summary={consultation.summary} textareaId="notebook-consultation" />
       {consultationModel && <div className="mt-4"><p className="text-sm text-gray-700">저장할 모델: <strong>{consultationModel}</strong>. 기록 날짜는 오늘이며 받은 답변은 미기록으로 둡니다.</p><button type="button" onClick={saveReceivedConsultation} disabled={!today || savedConsultation === consultation.createdAt} className="mt-2 min-h-11 rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900 disabled:opacity-60">{savedConsultation === consultation.createdAt ? '이 상담 메모 저장됨' : '이 모델에 상담 메모 저장'}</button></div>}
-      {repairNotebookModel(consultation.model, catalog) && products.some((product) => product.modelNumber === repairNotebookModel(consultation.model, catalog)) && <p className="mt-2 text-sm font-semibold text-gray-900">이 모델은 이미 수첩에 있습니다. 기존 구입·보증·수리 기록을 그대로 유지했습니다.</p>}
+      {consultationModel && products.some((product) => product.modelNumber === consultationModel) && <p className="mt-2 text-sm font-semibold text-gray-900">이 모델은 이미 수첩에 있습니다. 기존 구입·보증·수리 기록을 그대로 유지했습니다.</p>}
     </div>}
     <p role="status" className="mt-2 text-sm text-gray-700 print:hidden">{consultationMessage}</p>
     <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end print:hidden">
-      <div className="min-w-0 flex-1"><label htmlFor="notebook-model" className="block text-sm font-semibold">수첩에 넣을 제품</label><select id="notebook-model" value={model} onChange={(e) => { setModel(e.target.value); setMessage(''); }} className={field}><option value="">제품 선택</option>{catalog.map((entry) => <option key={entry.modelNumber} value={entry.modelNumber}>{entry.title} · {entry.modelNumber}</option>)}</select></div>
+      <div className="min-w-0 flex-1"><label htmlFor="notebook-model" className="block text-sm font-semibold">수첩에 넣을 제품</label><select id="notebook-model" value={model} onChange={(e) => { setModel(e.target.value); setMessage(''); }} className={field}><option value="">제품 선택</option>{selectable.map((entry) => <option key={entry.modelNumber} value={entry.modelNumber}>{entry.title} · {entry.modelNumber}</option>)}</select></div>
       <button type="button" onClick={add} className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">수첩에 추가</button>
     </div>
     <p role="status" className="mt-3 text-sm text-gray-700 print:hidden">{message}</p>

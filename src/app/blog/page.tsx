@@ -1,23 +1,51 @@
 import type { Metadata } from 'next';
+import { AdSenseScript } from '@/components/adsense-script';
 import Link from 'next/link';
 import { getIndexableBlogPosts } from '@/lib/blog';
 import { BreadcrumbJsonLd } from '@/components/jsonld';
+import { SourceMarkNote } from '@/components/display';
+import { ArticleDisplay, articleGroups, articlePreview } from '@/components/blog/article-display';
 
 export const metadata: Metadata = {
-  title: '가전 점검 안내', description: '에러코드의 공통 안내와 정확한 모델 설명서의 적용 범위를 구분해 읽는 해설입니다.',
+  title: '표시 해설',
+  description: '가전 화면에 뜬 코드와 제품에 적힌 숫자를 제조사 설명서와 정부 고시에 비춰 읽습니다.',
   alternates: { canonical: '/blog' },
 };
 
 export default function BlogIndexPage() {
-  return <div className="mx-auto max-w-3xl px-4 py-10">
-    <BreadcrumbJsonLd items={[{ name: '홈', path: '/' }, { name: '점검 안내' }]} />
-    <h1 className="text-3xl font-bold text-gray-900">가전 점검 안내</h1>
-    <p className="mt-4 leading-relaxed text-gray-700">아래 글에서 삼성 드럼세탁기의 급수·배수·탈수·도어·누수 표시를 확인하세요. 삼성 공용 코드표와 WF24A9500KE·WD25DB8995BZ 설명서를 함께 볼 수 있습니다.</p>
-    <ul className="mt-8 divide-y divide-gray-200">{getIndexableBlogPosts().map((post) => <li key={post.slug} className="py-5">
-      <Link href={`/blog/${post.slug}`} className="text-lg font-semibold text-blue-700 underline underline-offset-4">{post.title}</Link>
-      <p className="mt-3 leading-relaxed text-gray-700">{post.description}</p>
-      <p className="mt-2 text-sm text-gray-600">자료 확인일 <time dateTime={post.updatedAt}>{post.updatedAt}</time></p>
-    </li>)}</ul>
-    <p className="mt-8 border-t pt-6 leading-relaxed text-gray-700">다른 제품의 표시를 찾는다면 <Link href="/error-codes" className="text-blue-700 underline underline-offset-4">제품군·브랜드별 에러코드</Link>에서 적용 모델과 원문을 확인하세요.</p>
-  </div>;
+  const posts = new Map(getIndexableBlogPosts().map((post) => [post.slug, post]));
+  return (
+    <div className="mx-auto max-w-[1160px] px-5 pt-10 pb-20">
+      <AdSenseScript />
+      <BreadcrumbJsonLd items={[{ name: '홈', path: '/' }, { name: '표시 해설' }]} />
+      <h1 className="text-[34px] leading-tight font-bold md:text-5xl">표시 해설</h1>
+      <p className="mt-4 text-lg">가전 화면에 뜬 코드와 제품에 적힌 숫자를 제조사 설명서와 정부 고시에 비춰 읽습니다.</p>
+      {articleGroups.map(({ title, slugs }) => (
+        <section key={title} className="mt-14">
+          <h2 className="border-b-[3px] border-ink pb-3 text-2xl font-bold md:text-[28px]">{title}</h2>
+          <ul className="divide-y divide-hair">
+            {slugs.map((slug) => {
+              const post = posts.get(slug);
+              if (!post) return null;
+              const preview = articlePreview(slug);
+              return (
+                <li key={slug} className="grid items-center gap-4 py-7 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-12">
+                  <div className="max-w-[340px]"><ArticleDisplay preview={preview} compact /></div>
+                  <div>
+                    <h3 className="text-xl leading-snug font-bold md:text-2xl">
+                      <Link href={`/blog/${slug}#article-start`}>{post.title}</Link>
+                    </h3>
+                    <p className="mt-2">{preview.conclusion}</p>
+                    <p className="mt-1 text-sm text-sub">대조 자료 · {preview.documents}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      <SourceMarkNote />
+      <p className="mt-10 border-t border-hair pt-5">다른 표시가 떴다면 <Link href="/error-codes">에러코드 찾기</Link>에서 모델명과 코드를 검색하세요.</p>
+    </div>
+  );
 }

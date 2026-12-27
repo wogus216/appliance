@@ -2,7 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HouseholdCareTool } from '@/components/tools/household-care-tool';
+import HouseholdCarePage from '@/app/tools/household-care/page';
 import { NOTEBOOK_KEY, PREVIOUS_NOTEBOOK_KEY, newNotebookProduct, importNotebookText } from '@/lib/appliance-notebook';
 import { CARE_PLAN_PRODUCTS } from '@/lib/data/care-plan';
 import { saveRepairHandoff } from '@/lib/repair-handoff';
@@ -12,7 +12,7 @@ let root: Root | undefined;
 async function mount() {
   document.body.innerHTML = '<div id="test-root"></div>';
   root = createRoot(document.getElementById('test-root')!);
-  await act(async () => { root!.render(createElement(HouseholdCareTool, { products: CARE_PLAN_PRODUCTS })); });
+  await act(async () => { root!.render(createElement(HouseholdCarePage)); });
 }
 async function unmount() { if (root) await act(async () => { root!.unmount(); }); root = undefined; }
 afterEach(async () => { await unmount(); localStorage.clear(); sessionStorage.clear(); vi.restoreAllMocks(); });
@@ -33,6 +33,48 @@ function seed() {
 }
 
 describe('제품별 상담 기록 저장 흐름', () => {
+  it('수첩의 두 선택 목록은 이어폰과 이동형 화면을 빼고 같은 25개 모델을 표시한다', async () => {
+    await mount();
+    const expected = CARE_PLAN_PRODUCTS.filter(({ category }) => !['무선이어폰', 'TV'].includes(category));
+    expect(expected).toHaveLength(25);
+    for (const id of ['household-model', 'notebook-model']) {
+      const choices = document.querySelectorAll<HTMLOptionElement>(`#${id} option`);
+      expect([...choices].map((choice) => choice.value)).toEqual(['', ...expected.map((p) => p.modelNumber)]);
+    }
+    expect(document.body.textContent).toContain('5개 모델의 9개 항목');
+    expect(document.body.textContent).toContain('예시에서는 오늘을 2026년 10월 29일로 가정합니다.');
+    expect(document.body.textContent).not.toMatch(/저장 키|주기가 없어|예시값로/);
+  });
+
+  it('기존 이어폰과 이동형 화면의 일정·제품·수리 기록은 재방문과 파일 불러오기 뒤에도 남는다', async () => {
+    const legacy = CARE_PLAN_PRODUCTS.filter(({ category }) => category === '무선이어폰' || category === 'TV');
+    expect(legacy).toHaveLength(9);
+    const notebook = {
+      version: 3,
+      care: legacy.map(({ modelNumber, items }, i) => ({
+        id: `c-${i}`, modelNumber, itemId: items[0].id, lastCareDate: '', chosenDate: '2026-10-20',
+      })),
+      products: legacy.map(({ modelNumber }, i) => ({
+        ...newNotebookProduct(`p-${i}`, modelNumber), purchaseDate: '2025-01-01', repairs: oldProduct.repairs,
+      })),
+    };
+    localStorage.setItem(NOTEBOOK_KEY, JSON.stringify(notebook));
+    await mount();
+    for (const product of legacy) {
+      expect(document.querySelector('ol time')?.closest('ol')?.textContent).toContain(product.modelNumber);
+      expect(document.querySelector('[aria-labelledby="notebook-heading"]')?.textContent).toContain(product.modelNumber);
+    }
+    await unmount();
+    localStorage.clear();
+    await mount();
+    const input = document.getElementById('notebook-import')!;
+    Object.defineProperty(input, 'files', { value: [{ name: 'old.json', text: async () => JSON.stringify(notebook) }] });
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(localStorage.getItem(NOTEBOOK_KEY)).toBeNull();
+    await click('이 파일로 바꾸기');
+    expect(stored()).toEqual(notebook);
+  });
+
   it('전달 메모를 명시적으로 저장하고 재방문해 답변을 추가·내보내기·삭제한다', async () => {
     const oldRaw = seed();
     saveRepairHandoff(sessionStorage, { version: 1, destination: 'notebook', createdAt: Date.now(), model: 'WF24A9500KE', summary: '배수 호스 확인 뒤에도 E4가 반복됩니다. 출장 진단 비용을 문의합니다.' });

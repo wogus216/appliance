@@ -2,7 +2,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { trackToolResult } from '@/lib/analytics';
+import { trackErrorCodeLookup, trackToolResult } from '@/lib/analytics';
+
+describe('trackErrorCodeLookup', () => {
+  afterEach(() => { delete window.gtag; });
+
+  it('운영 호스트에서 정해진 결과 유형만 보낸다', () => {
+    const gtag = vi.fn();
+    window.gtag = gtag;
+    trackErrorCodeLookup('common', 'localhost');
+    // @ts-expect-error 런타임에서도 임의 문자열은 거부한다.
+    trackErrorCodeLookup('WD25DB8995BZ', 'salimlab.kr');
+    trackErrorCodeLookup('none', 'salimlab.kr');
+    expect(gtag.mock.calls).toEqual([['event', 'error_code_lookup', { result_type: 'none' }]]);
+  });
+
+  it('gtag가 없어도 검색을 막지 않는다', () => {
+    expect(() => trackErrorCodeLookup('common', 'salimlab.kr')).not.toThrow();
+  });
+});
 
 /**
  * 도구 결과 이벤트(2026-10-30).
@@ -41,7 +59,12 @@ describe('개인정보처리방침', () => {
     expect(privacy).toContain('모델번호');
   });
 
+  it('검색 결과의 네 유형만 집계하고 입력 내용은 보내지 않는다고 밝힌다', () => {
+    expect(privacy).toContain('결과 유형(정확한 모델·제품군·공통·없음)만 집계');
+    expect(privacy).toContain('입력한 코드와 모델명은 Google 애널리틱스로 보내지 않습니다');
+  });
+
   it('최종 업데이트 날짜를 이번 개정일로 올린다', () => {
-    expect(privacy).toContain('dateTime="2026-11-25"');
+    expect(privacy).toContain('dateTime="2026-12-27"');
   });
 });

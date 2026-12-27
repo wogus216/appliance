@@ -73,7 +73,7 @@ describe('LG 냉장고 5개: 코드별 범위는 모델 설명서와 공용 안�
     expect(noCard.sharedGuide).toBe(LG_FRIDGE_SHARED);
     expect(noCard.note).toContain(LG_FRIDGE_SHARED);
     expect(noCard.note).not.toContain('조치를 확인하지 못했습니다');
-    expect(noCard.note).toContain('전원을 뽑기 전에 내 제품 설명서');
+    expect(noCard.note).toContain('전원을 차단하기 전에 냉장고 안전 안내와 내 모델 설명서');
     expect(noCard.scopeHref).toBe('#cat-refrigerator');
     if (noCard.note!.includes('초기화')) expect(getErrorCodeCategoryNote('냉장고', 'LG')).toContain('CF·CO·dH');
     if (noCard.note!.includes('해동')) expect(e.solution).toContain('해동');

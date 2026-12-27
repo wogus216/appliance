@@ -2,8 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CarePlanTool } from '@/components/tools/care-plan-tool';
-import { CARE_PLAN_PRODUCTS } from '@/lib/data/care-plan';
+import CarePlanPage from '@/app/tools/care-plan/page';
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -22,7 +21,7 @@ describe('관리 일정 실제 입력 흐름', () => {
     window.history.replaceState(null, '', '/tools/care-plan');
     document.body.innerHTML = '<div id="test-root"></div>';
     root = createRoot(document.getElementById('test-root')!);
-    await act(async () => { root.render(createElement(CarePlanTool, { products: CARE_PLAN_PRODUCTS })); });
+    await act(async () => { root.render(createElement(CarePlanPage)); });
   });
   afterEach(async () => {
     await act(async () => { root.unmount(); });
@@ -54,13 +53,13 @@ describe('관리 일정 실제 입력 흐름', () => {
     expect(window.location.search).not.toContain('date');
   });
 
-  it('주기가 없는 제품은 날짜를 직접 정하고 모델 변경 시 기존 입력을 지운다', async () => {
+  it('자동 계산 미지원 제품은 날짜를 직접 정하고 모델 변경 시 기존 입력을 지운다', async () => {
     await act(async () => { change('care-model', 'CHPI-7400N'); });
     await act(async () => { change('care-item', 'outlet'); });
-    await act(async () => { change('care-model', 'HT08'); });
+    await act(async () => { change('care-model', 'T873MEE111'); });
     expect((document.getElementById('care-item') as HTMLSelectElement).value).toBe('');
     expect(document.getElementById('care-last-date')).toBeNull();
-    await act(async () => { change('care-item', 'anc'); });
+    await act(async () => { change('care-item', 'cooling'); });
     expect(document.getElementById('care-chosen-date')).not.toBeNull();
     expect(document.getElementById('care-plan-result')!.textContent).toContain('직접 정하세요');
   });

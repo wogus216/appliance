@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import type { ErrorCodeDirectoryGroup, ResolvedPopularCode } from '@/lib/error-codes';
-import { formatCodeCount } from '@/lib/error-codes';
+import { ApplianceIcon } from '@/components/display';
 
 /**
- * 홈 첫 화면의 에러코드 찾기.
+ * 홈의 제품군·코드 목록.
  *
- * 서버 컴포넌트로 둔다 — 링크 전부가 정적 HTML 원문에 실려야 한다. 클라이언트 필터 안에
+ * 서버 컴포넌트로 둔다. 링크 전부가 정적 HTML 원문에 실려야 한다. 클라이언트 필터 안에
  * 넣으면 정적 export에서 스켈레톤만 남는다(2026-08-13 홈 스펙에서 겪었다).
  */
 export function ErrorCodeFinder({
@@ -16,57 +16,40 @@ export function ErrorCodeFinder({
   popular: ResolvedPopularCode[];
 }) {
   return (
-    <section aria-labelledby="error-code-finder" className="mb-12">
-      <h2 id="error-code-finder" className="text-xl font-bold text-gray-900 mb-1">
-        제품군으로 찾기
-      </h2>
-      <p className="text-sm text-gray-500 mb-4">
-        화면에 뜬 글자를 브랜드 허브에서 찾으세요. 같은 코드라도 제품군마다 뜻이 다릅니다.
-      </p>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {directory.map((g) => (
-          <li key={g.category} className="rounded-2xl border p-4">
-            <p className="font-semibold text-gray-900">
-              {g.category}{' '}
-              <span className="text-sm font-normal text-gray-400">에러코드 {formatCodeCount(g.codeCount, g.displayCodeCount)}</span>
-            </p>
-            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-              {g.brands.map((b) => (
-                <Link key={b.brand} href={b.href} className="text-blue-700 hover:underline">
-                  {b.label} {g.category} ({b.entries.length})
-                </Link>
-              ))}
-            </p>
-          </li>
-        ))}
-      </ul>
+    <>
+      <section aria-labelledby="error-code-finder">
+        <h2 id="error-code-finder" className="text-2xl font-bold">제품군으로 찾기</h2>
+        <ul className="mt-3 border-t border-hair">
+          {directory.map((g) => (
+            <li key={g.category} className="grid grid-cols-[2rem_6.2rem_minmax(0,1fr)] items-center gap-x-3 border-b border-hair py-1.5">
+              <ApplianceIcon category={g.category} />
+              <span className="font-bold">{g.category}</span>
+              <span className="flex flex-wrap gap-x-5">
+                {g.brands.map((b) => (
+                  <Link key={b.brand} href={b.href} aria-label={`${b.label} ${g.category} 에러코드`} className="inline-flex min-h-11 items-center">{b.label}</Link>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {popular.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-1">에러코드 바로가기</h2>
-          {/* 근거는 방문(클릭)이 아니라 노출이다 — 네이버 서치어드바이저 검색어 TOP 30의
-              30일 노출 합, 기준일 2026-09-16(src/lib/data/error-codes/popular.ts 측정 사양).
-              예전 문구 "이 사이트에 들어온 사람들이 가장 많이 찾은"은 측정한 것과 달랐다. */}
-          <p className="text-sm text-gray-500 mb-4">
-            네이버 검색어 기록에서 집계한 코드입니다. 2026-09-16 기준 최근 30일 노출이 많은 순으로 볼 수 있습니다.
-          </p>
-          <ul className="grid gap-2 sm:grid-cols-2">
+        <section aria-labelledby="popular-codes" className="mt-12">
+          <h2 id="popular-codes" className="text-2xl font-bold">코드로 바로 가기</h2>
+          {/* 고른 기준은 src/lib/data/error-codes/popular.ts의 측정 사양에 있다. 화면에는 싣지 않는다(DECISIONS D5). */}
+          <ul className="mt-3 border-t border-hair">
             {popular.map((p) => (
-              <li key={`${p.brand}-${p.category}-${p.code}`}>
-                <Link
-                  href={p.href}
-                  className="flex items-baseline gap-3 rounded-xl border px-4 py-3 text-sm transition-colors hover:border-orange-300"
-                >
-                  <span className="font-mono font-bold text-red-600 shrink-0">{p.code}</span>
-                  <span className="text-gray-900">
-                    {p.label} {p.category} — {p.description}
-                  </span>
+              <li key={`${p.brand}-${p.category}-${p.code}`} className="border-b border-hair">
+                <Link href={p.href} className="grid min-h-11 grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 no-underline hover:underline">
+                  <strong>{p.code}</strong>
+                  <span>{p.label} {p.category}, {p.description.split(' — ')[0]}</span>
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
-    </section>
+    </>
   );
 }

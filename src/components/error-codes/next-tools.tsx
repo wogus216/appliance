@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { getAppliancesByBrand } from '@/lib/data/appliances';
+import { isSelectableCareProduct } from '@/lib/care-plan';
+import { CARE_PLAN_PRODUCTS } from '@/lib/data/care-plan';
 import { getTool } from '@/lib/tool-directory';
-
-const link = 'font-semibold text-blue-700 underline underline-offset-4';
 
 /**
  * 코드를 확인한 뒤 이어서 쓸 도구.
@@ -12,17 +12,29 @@ const link = 'font-semibold text-blue-700 underline underline-offset-4';
  * 보일러 허브에서 이으면 찾는 모델이 없는 선택지를 만난다.
  */
 export function ErrorCodeNextTools({ brand }: { brand?: string }) {
-  const hasProducts = brand ? getAppliancesByBrand(brand).length > 0 : false;
+  const models = new Set(brand ? getAppliancesByBrand(brand).map((product) => product.modelNumber) : []);
+  const supported = CARE_PLAN_PRODUCTS.filter((product) => models.has(product.modelNumber) && isSelectableCareProduct(product));
+  const hasProducts = supported.length > 0;
+  const hasInterval = supported.some((product) => product.items.some((item) => item.interval));
+  const tools = [
+    ['repair-replace', '받은 수리 견적과 새 제품 비용을 나란히 적습니다. 모델 제한이 없습니다.'],
+    ...(hasProducts ? [
+      ['household-care', '지원 모델의 구입일과 수리 내역을 기록합니다. 고시에서 품목별 기간을 확인한 경우에만 보증 종료일을 계산합니다.'],
+      ['care-plan', hasInterval ? '일부 항목은 설명서 주기로 다음 확인일을 계산하고, 나머지는 날짜를 직접 정합니다.' : '이 브랜드는 설명서의 관리 안내를 보고 확인일을 직접 정합니다.'],
+    ] : []),
+  ] as [Parameters<typeof getTool>[0], string][];
   return (
-    <section id="next-tools" aria-labelledby="next-tools-heading" className="scroll-mt-24 rounded-xl border border-gray-200 bg-gray-50 p-5">
-      <h2 id="next-tools-heading" className="text-xl font-bold text-gray-900">코드를 확인한 다음</h2>
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-700">
-        <li>수리 견적을 받았다면 <Link href="/tools/repair-replace" className={link}>{getTool('repair-replace').title}</Link>에 새 제품 비용과 함께 넣어 보세요. 모델 제한이 없습니다.</li>
-        {hasProducts && <li>구입일을 알면 <Link href="/tools/household-care" className={link}>{getTool('household-care').title}</Link>에서 고시 기준 품질보증 종료일을 계산하고 수리 내역을 적어 둘 수 있습니다.</li>}
-        {hasProducts && <li>정기 관리 날짜가 궁금하면 <Link href="/tools/care-plan" className={link}>{getTool('care-plan').title}</Link>에서 설명서 주기로 다음 확인일을 계산합니다.</li>}
+    <section id="next-tools" aria-labelledby="next-tools-heading" className="mt-14 scroll-mt-6">
+      <h2 id="next-tools-heading" className="text-2xl font-bold">코드를 확인한 다음</h2>
+      <ul className="mt-3 border-t border-hair">
+        {tools.map(([slug, description]) => (
+          <li key={slug} className="border-b border-hair py-3">
+            <Link href={`/tools/${slug}`} className="font-bold">{getTool(slug).title}</Link>
+            <p>{description}</p>
+          </li>
+        ))}
       </ul>
-      {hasProducts && <p className="mt-2 text-xs text-gray-600">수첩과 관리 일정표는 관리 자료를 확인한 모델만 고를 수 있습니다.</p>}
-      <p className="mt-3 text-sm"><Link href="/tools" className={link}>도구 모음 전체 보기</Link></p>
+      {hasProducts && <p className="mt-2 text-sm text-sub">수첩과 관리 일정표는 관리 자료를 확인한 모델만 고를 수 있습니다.</p>}
     </section>
   );
 }

@@ -5,7 +5,7 @@
 // 서로 다른 기준을 쓰면 "사이트맵에는 있는데 noindex"인 URL이 생긴다.
 
 import { blogBodyChars, type BlogPost } from '@/types/blog';
-import { countCitableSources } from '@/lib/source-trust';
+import { countCitableSources, countOfficialDocuments } from '@/lib/source-trust';
 import { isBlogPostIndexable } from '@/lib/content-quality';
 import { allBlogPosts } from '@/lib/data/blog';
 import { PUBLISHED_BLOG_SLUGS } from '@/lib/site-scope';
@@ -13,6 +13,7 @@ import { PUBLISHED_BLOG_SLUGS } from '@/lib/site-scope';
 export function isPostIndexable(post: BlogPost): boolean {
   return isBlogPostIndexable({
     citableSourceCount: countCitableSources(post.sources),
+    officialDocumentCount: countOfficialDocuments(post.sources),
     bodyChars: blogBodyChars(post),
     sectionCount: post.sections.length,
     reviewedBy: post.reviewedBy,

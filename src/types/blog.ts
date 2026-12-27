@@ -24,6 +24,8 @@ export interface BlogSection {
   body: string[];
   /** 해당 절의 판단을 집의 조건에 적용할 기존 페이지. */
   links?: { label: string; href: string }[];
+  /** 이 절의 문단 뒤에 놓는 표. 글 전체를 묶는 표는 BlogPost.comparison을 쓴다. */
+  table?: ComparisonTable;
 }
 
 /** 비교표 한 줄. 값은 문자열로 둔다 — 단위·미확인 표기가 섞이기 때문 */

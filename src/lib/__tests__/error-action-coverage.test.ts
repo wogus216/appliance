@@ -15,7 +15,7 @@ import {
 } from '@/lib/data/error-codes/action-guides';
 import { getBrandErrorCodes } from '@/lib/error-codes';
 import { allAppliances } from '@/lib/data/appliances';
-import { getStaticActionPlan, type ErrorActionGuide } from '@/lib/error-action';
+import { displayActionModel, getStaticActionPlan, type ErrorActionGuide } from '@/lib/error-action';
 
 // 2026-10-29 행동 카드 확대의 게이트. 카드의 모델 범위·근거는 research/evidence/2026-10-29/error-actions/ 의
 // 원문 대조 JSON과 한 건씩 맞아야 하고, 허브의 모든 코드 항목은 카드나 「카드 없음」 안내를 가져야 한다.
@@ -44,6 +44,8 @@ const EVIDENCE_FILES = [
   'research/evidence/2026-10-29/error-actions/samsung-lg-haier.json',
   'research/evidence/2026-10-29/error-actions/boilers.json',
   LEGACY_FILE,
+  // 2026-12-27: 귀뚜라미 98의 셋째 항목(거꾸로 콘덴싱·NEW콘덴싱·하이핀)
+  'research/evidence/2026-12-27/kiturami-25/kiturami-98.json',
 ];
 const rows: EvidenceRow[] = EVIDENCE_FILES.flatMap((file) =>
   (JSON.parse(readFileSync(join(process.cwd(), file), 'utf8')) as Omit<EvidenceRow, 'file'>[]).map((row) => ({ ...row, file })),
@@ -89,6 +91,7 @@ const REQUIRED_HAZARD: Record<string, NonNullable<ErrorActionGuide['hazard']>> =
   'kiturami-e297': 'gas',
   'kiturami-96': 'overheat',
   'kiturami-98-iot': 'overheat',
+  'kiturami-98-condensing': 'overheat',
   'kiturami-e396-e399': 'overheat',
   'navien-er03': 'gas',
   'navien-er26': 'gas',
@@ -120,7 +123,7 @@ const esc = (text: string) =>
 describe('원문 JSON과 행동 카드 대조', () => {
   const cardRows = rows.filter((row) => row.decision === 'card');
 
-  it('근거 파일 네 개를 읽었고 card·no-card 행이 있다', () => {
+  it('근거 파일 다섯 개를 읽었고 card·no-card 행이 있다', () => {
     expect(new Set(rows.map((row) => row.file)).size).toBe(EVIDENCE_FILES.length);
     expect(cardRows.length).toBeGreaterThan(60);
     expect(rows.filter((row) => row.decision === 'no-card').length).toBeGreaterThan(5);
@@ -285,7 +288,7 @@ describe('허브 화면의 정적 마크업', () => {
       const plan = getStaticActionPlan(guide);
       expect(html, guide.id).toContain(`id="${hubActionAnchor(guide)}"`);
       expect(html, guide.id).toContain(esc(plan.title));
-      expect(html, guide.id).toContain(esc(guide.models.map((m) => m.model).join(' · ')));
+      expect(html, guide.id).toContain(esc(guide.models.map((m) => displayActionModel(m.model)).join(' · ')));
       for (const stop of guide.stopConditions ?? []) expect(html, guide.id).toContain(esc(stop));
       for (const step of plan.steps) expect(html, guide.id).toContain(esc(step));
     }

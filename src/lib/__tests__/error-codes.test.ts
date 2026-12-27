@@ -4,8 +4,10 @@ import {
   errorCodeAnchorId,
   resolveErrorCodeAnchor,
   getErrorCodeBrands,
+  getErrorCodeHubBrands,
   getBrandErrorCodes,
 } from '@/lib/error-codes';
+import { getErrorCodeDetailPage } from '@/lib/data/error-codes/detail-pages';
 import { allAppliances } from '@/lib/data/appliances';
 import { STANDALONE_ERROR_CODE_GROUPS } from '@/lib/data/error-codes/standalone';
 import { CATEGORY_SLUGS } from '@/lib/category-config';
@@ -30,8 +32,13 @@ describe('귀뚜라미 제품군별 적용 범위', () => {
 
   it('98의 물 부족과 과열을 나누며 4번 타는에는 미확인 98을 적용하지 않는다', () => {
     const codes = entries.filter((e) => e.code === '98');
-    expect(codes).toHaveLength(2);
+    expect(codes).toHaveLength(3);
     expect(codes.every((e) => !e.productLines?.includes('4번 타는'))).toBe(true);
+    const third = codes.find((e) => e.productLines?.includes('거꾸로 하이핀'))!;
+    expect(third.productLines).toEqual(['거꾸로 콘덴싱', '거꾸로 NEW콘덴싱', '거꾸로 하이핀']);
+    expect(third.description).toMatch(/과열 또는 지진 감지/);
+    expect(third.solution).toContain('할 일을 적지 않았습니다');
+    expect(third.solution).toContain('살림랩은 다시 켜지 말고');
     expect(codes.find((e) => e.productLines?.includes('거꾸로 IoT 콘덴싱'))?.description).toContain('과열');
   });
 
@@ -114,6 +121,12 @@ describe('resolveErrorCodeAnchor', () => {
         if (!slugifyCode(ec.code)) continue;
 
         const href = resolveErrorCodeAnchor(a.brand, a.category, ec);
+        // 하이얼은 허브 없이 F25 상세 하나로 연결한다. 상세가 다루는 코드와 품목인지 확인한다.
+        const detail = getErrorCodeDetailPage(a.brand, a.category, ec.code);
+        if (!getErrorCodeHubBrands().includes(a.brand)) {
+          if (href !== detail?.href) mismatches.push(`${a.slug} ${ec.code}`);
+          continue;
+        }
         const [path, anchorId] = href.split('#');
         const brand = path.replace('/error-codes/', '');
 

@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { allBlogPosts, getBlogPost } from '@/lib/data/blog';
 import { isPostIndexable } from '@/lib/blog';
-import { SITE_AUTHOR, SITE_NAME, SITE_URL } from '@/lib/constants';
+import { SITE_AUTHOR, SITE_URL } from '@/lib/constants';
 import { buildOpenGraph } from '@/lib/metadata';
 import { JsonLd, BreadcrumbJsonLd } from '@/components/jsonld';
 import { AdSenseScript } from '@/components/adsense-script';
-import { EditorialMetaSection } from '@/components/detail/editorial-meta-section';
+import { SourceMarkNote } from '@/components/display';
 import { BlogComparisonTable } from '@/components/blog/comparison-table';
-import { GuideVisualSummary } from '@/components/blog/guide-visual-summary';
+import { ArticleDisplay, articleGroups, articlePreview, articleText, hasSourceMark } from '@/components/blog/article-display';
+import { ArticleFigure } from '@/components/blog/article-figure';
 import { DecisionRules } from '@/components/blog/decision-rules';
 import { AuthorName } from '@/components/author-name';
 import { lastRevisionFor, resolveLastModified } from '@/lib/data/site-revisions';
@@ -45,15 +46,18 @@ export default async function BlogPostPage({ params }: Props) {
   const post = getBlogPost(slug);
   if (!post || !PUBLISHED_BLOG_SLUGS.has(post.slug)) notFound();
 
+  const preview = articlePreview(slug);
+  const group = articleGroups.find(({ slugs }) => slugs.some((item) => item === slug))!;
+  const related = group.slugs.filter((item) => item !== slug).map(getBlogPost).filter((item) => !!item).slice(0, 3);
   const revision = lastRevisionFor(`/blog/${post.slug}`);
   // 전체 블로그 개편이 새 글 작성일보다 앞섰다면 이 글의 편집 이력으로 표시하지 않는다.
   const contentChangedAt = revision && revision >= post.publishedAt ? revision : undefined;
 
   return (
     <>
-      {post.slug === 'samsung-washer-check-codes' && <AdSenseScript />}
+      <AdSenseScript />
       <BreadcrumbJsonLd
-        items={[{ name: '홈', path: '/' }, { name: '점검 안내', path: '/blog' }, { name: post.title }]}
+        items={[{ name: '홈', path: '/' }, { name: '표시 해설', path: '/blog' }, { name: post.title }]}
       />
       <JsonLd
         data={{
@@ -90,133 +94,109 @@ export default async function BlogPostPage({ params }: Props) {
         />
       )}
 
-      <article id="article-start" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-10">
-        <nav aria-label="브레드크럼" className="mb-4 text-sm text-gray-500">
-          <Link href="/" className="hover:text-gray-900">
-            홈
-          </Link>
-          <span className="mx-2" aria-hidden>
-            ›
-          </span>
-          <Link href="/blog" className="hover:text-gray-900">
-            점검 안내
-          </Link>
+      <article id="article-start" className="mx-auto max-w-[1160px] px-5 pt-7 pb-20 [overflow-wrap:anywhere]">
+        <nav aria-label="현재 위치" className="flex gap-2 text-sm text-sub">
+          <Link href="/">홈</Link><span aria-hidden="true">/</span><Link href="/blog">표시 해설</Link>
         </nav>
-
-        <header className="mb-8">
-          <h1 className="break-keep text-3xl font-bold leading-snug text-gray-900 md:text-4xl">{post.title}</h1>
-          <p className="mt-4 text-lg leading-relaxed text-gray-600">{post.question}</p>
-          <p className="mt-4 text-xs text-gray-400">
-            본문 검수 <time dateTime={post.updatedAt}>{post.updatedAt}</time>{contentChangedAt && <> · 문서 편집 <time dateTime={contentChangedAt}>{contentChangedAt}</time></>} · <AuthorName name={post.reviewedBy} />
-          </p>
+        <header className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <h1 className="max-w-[820px] text-[33px] leading-[1.28] font-bold md:text-[46px] xl:text-[52px]">{post.title}</h1>
+          <div className="shrink-0 lg:max-w-[44%]"><ArticleDisplay preview={preview} /></div>
         </header>
+        {(slug === 'fridge-monthly-kwh-measurement' || slug === 'samsung-washer-check-codes') && (
+          <p className="mt-5 font-bold">{post.question}</p>
+        )}
+        <section id="answer" aria-label={post.question}
+          className="mt-6 grid gap-3 text-lg leading-[1.7] md:mt-9 md:grid-cols-2 md:gap-x-12 md:text-[21px]">
+          {post.answer.map((answer, i) => (
+            <p key={answer} className={i === 2 ? 'md:col-span-2' : undefined}>{articleText(slug, answer)}</p>
+          ))}
+        </section>
+        <div className="mt-4 space-y-1 text-sm text-sub">
+          <p>
+            <AuthorName name={post.reviewedBy} /> · <a href="#sources">{preview.documents}</a> 대조 ·{' '}
+            <time dateTime={post.updatedAt}>{post.updatedAt}</time> 본문 확인
+          </p>
+          {hasSourceMark(slug) && <SourceMarkNote />}
+        </div>
 
-        {post.visualSummary && <GuideVisualSummary summary={post.visualSummary} />}
+        <div className="mt-9"><ArticleFigure post={post} /></div>
 
-        {post.sections.length > 0 && (
-          <nav aria-label="본문 바로가기" className="mb-10 border-y border-gray-200 py-4">
-            <p className="font-semibold text-gray-900">본문 바로가기</p>
-            <ul className="mt-2 space-y-1 text-sm">
+        <div className="mt-12 grid gap-y-8 lg:mt-16 lg:grid-cols-[minmax(0,680px)_240px] lg:gap-x-16">
+          <nav aria-label="글 차례" className="hidden self-start text-sm lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:block lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+            <p className="font-bold">차례</p>
+            <ul className="mt-2 divide-y divide-hair">
+              {post.comparison && <li><a className="block py-2" href="#comparison">{post.comparison.caption}</a></li>}
               {post.sections.map((section, index) => (
-                <li key={index}>
-                  <a href={`#section-${index}`} className="inline-flex min-h-8 items-center py-1 text-blue-700 underline underline-offset-4">{section.heading}</a>
-                </li>
+                <li key={section.heading}><a className="block py-2" href={`#section-${index}`}>{section.heading}</a></li>
               ))}
+              {post.decisionRules.length > 0 && <li><a className="block py-2" href="#decision">상황별로 확인할 점</a></li>}
+              {post.faqs.length > 0 && <li><a className="block py-2" href="#faq">자주 묻는 질문</a></li>}
+              <li><a className="block py-2" href="#sources">확인한 자료</a></li>
             </ul>
           </nav>
-        )}
 
-        <div id="guide-detail" className="scroll-mt-24 space-y-14">
-          {/* 결론을 먼저 놓는다. 스크롤을 내려야 답이 나오는 글은 읽는 사람 시간을 뺏는다. */}
-          <section aria-labelledby="answer-heading" id="answer" className="scroll-mt-32">
-            <h2 id="answer-heading" className="mb-4 text-2xl font-bold text-gray-900">
-              {post.visualSummary ? '설명과 적용 범위' : '결론부터'}
-            </h2>
-            <div className="space-y-4 rounded-xl bg-gray-50 p-5">
-              {post.answer.map((p, i) => (
-                <p key={i} className="leading-relaxed text-gray-800">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </section>
-
-          {post.comparison && <BlogComparisonTable table={post.comparison} />}
-
-          {post.sections.map((s, i) => (
-            <section key={i} aria-labelledby={`section-${i}`}>
-              <h2 id={`section-${i}`} className="mb-4 scroll-mt-24 text-2xl font-bold text-gray-900">
-                {s.heading}
-              </h2>
-              <div className="space-y-4">
-                {s.body.map((p, j) => (
-                  <p key={j} className="leading-relaxed text-gray-700">
-                    {p}
-                  </p>
+          <div id="guide-detail" className="min-w-0 max-w-[680px] space-y-12 md:space-y-16 lg:col-start-1 lg:row-start-1">
+            {post.comparison && (
+              <section id="comparison">
+                <h2 className="mb-4 text-2xl leading-snug font-bold md:text-[28px]">{post.comparison.caption}</h2>
+                <BlogComparisonTable slug={slug} table={post.comparison} hideCaption />
+              </section>
+            )}
+            {post.sections.map((section, index) => (
+              <section key={section.heading} aria-labelledby={`section-${index}`} className="space-y-4">
+                <h2 id={`section-${index}`} className="text-2xl leading-snug font-bold md:text-[28px]">{section.heading}</h2>
+                {section.body.map((paragraph) => (
+                  <p key={paragraph} className="leading-[1.8] md:text-[18px]">{articleText(slug, paragraph)}</p>
                 ))}
-              </div>
-              {s.links && s.links.length > 0 && (
-                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                  {s.links.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="inline-flex min-h-11 items-center font-semibold text-blue-700 underline underline-offset-4">
-                        {link.label}
-                      </Link>
-                    </li>
+                {section.table && <BlogComparisonTable slug={slug} table={section.table} />}
+                {section.links && (
+                  <ul className="flex flex-wrap gap-x-5 text-sm">
+                    {section.links.map((link) => (
+                      <li key={link.href}><Link className="inline-flex min-h-11 items-center" href={link.href}>{link.label}</Link></li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+            <DecisionRules slug={slug} rules={post.decisionRules} />
+            {post.faqs.length > 0 && (
+              <section id="faq">
+                <h2 className="mb-4 text-2xl font-bold md:text-[28px]">자주 묻는 질문</h2>
+                <div className="divide-y divide-hair border-y border-hair">
+                  {post.faqs.map(({ question, answer }) => (
+                    <details key={question} className="py-4">
+                      <summary className="cursor-pointer font-bold">{question}</summary>
+                      <p className="mt-3">{articleText(slug, answer)}</p>
+                    </details>
                   ))}
-                </ul>
-              )}
-            </section>
-          ))}
-
-          <DecisionRules rules={post.decisionRules} />
-
-          {post.faqs.length > 0 && (
-            <section aria-labelledby="faq-heading" id="faq" className="scroll-mt-32">
-              <h2 id="faq-heading" className="mb-5 text-2xl font-bold text-gray-900">
-                자주 묻는 질문
-              </h2>
-              <div className="space-y-3">
-                {post.faqs.map((f, i) => (
-                  <details key={i} className="group rounded-xl border p-4">
-                    <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-gray-900">
-                      {f.question}
-                      <span
-                        className="text-gray-400 transition-transform group-open:rotate-180"
-                        aria-hidden
-                      >
-                        ⌄
-                      </span>
-                    </summary>
-                    <p className="mt-3 leading-relaxed text-gray-700">{f.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* 제품 상세와 같은 블록을 쓴다 — 근거 표시가 화면마다 다르면 신뢰 신호가 아니다. */}
-          <div id="sources" className="scroll-mt-32">
-            <EditorialMetaSection
-              contentChangedAt={contentChangedAt}
-              meta={{
-                sources: post.sources,
-                publishedAt: post.publishedAt,
-                updatedAt: post.updatedAt,
-                reviewedBy: post.reviewedBy,
-                priceCheckedAt: post.priceCheckedAt,
-              }}
-            />
+                </div>
+              </section>
+            )}
           </div>
-
-          <p className="border-t pt-6 text-sm text-gray-500">
-            {SITE_NAME}의 점검 안내는{' '}
-            <Link href="/blog" className="text-blue-600 hover:underline">
-              점검 안내 목록
-            </Link>
-            에서 볼 수 있습니다.
-          </p>
         </div>
+        <section id="related" className="mt-14 max-w-[680px]">
+          <h2 className="mb-3 text-2xl font-bold">관련 글</h2>
+          <ul className="divide-y divide-hair">
+            {related.map((item) => (
+              <li key={item.slug} className="py-3"><Link href={`/blog/${item.slug}#article-start`}>{item.title}</Link></li>
+            ))}
+          </ul>
+        </section>
+        <section id="sources" className="mt-14 border-t-2 border-ink pt-5">
+          <h2 className="text-2xl font-bold">확인한 자료</h2>
+          <p className="mt-2 text-sm text-sub">
+            최초 작성 <time dateTime={post.publishedAt}>{post.publishedAt}</time>
+            {contentChangedAt && <> · 문서 편집 <time dateTime={contentChangedAt}>{contentChangedAt}</time></>}
+            {' · '}<Link href="/editorial-policy">편집 원칙</Link>
+          </p>
+          <ul className="mt-5 gap-x-10 text-sm md:columns-2">
+            {post.sources.map(({ url, title, publisher }) => (
+              <li key={url} className="break-inside-avoid pb-3">
+                <a href={url}>{title.replaceAll(' — ', ' · ')}</a>{publisher && <span className="text-sub"> · {publisher}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
       </article>
     </>
   );

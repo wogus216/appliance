@@ -90,7 +90,7 @@ describe('생활 도구를 이어 쓴다', () => {
     expect(window.location.search).toBe('');
   });
 
-  it.each([['WF24A9500KE', 'drain', '2026-10-30', '2026-11-06'], ['HT08', 'anc', '2026-11-10', '2026-11-10']])('일정 %s/%s를 수첩에 미리 채우되 확인 전에는 저장하지 않는다', async (model, itemId, date, due) => {
+  it.each([['WF24A9500KE', 'drain', '2026-10-30', '2026-11-06'], ['T873MEE111', 'cooling', '2026-11-10', '2026-11-10']])('일정 %s/%s를 수첩에 미리 채우되 확인 전에는 저장하지 않는다', async (model, itemId, date, due) => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 10, 1, 12));
     const existing = { id: 'existing', modelNumber: 'CHPI-7400N', itemId: 'outlet', lastCareDate: '2026-10-20', chosenDate: '' };
     const notebook = { version: 2, care: [existing], products: [] };

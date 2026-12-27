@@ -46,18 +46,20 @@ describe('2026-10-08 콘텐츠 근거 연결', () => {
 
 describe('페르소나 검수 교정 회귀', () => {
   it('냉장고 라벨의 월 환산과 하루 역산은 서로 다른 단위를 사용한다', () => {
+    const rows = fridgeMonthlyKwhMeasurement.sections.find((section) => section.table)!.table!.rows;
+    const result = (label: string) => parseFloat(rows.find((row) => row.label === label)!.values.at(-1)!.replace('약 ', ''));
+    const monthly = result('고시의 월간값');
+    expect(result('계수를 빼면')).toBeCloseTo(monthly / 1.6, 1);
+    expect(result('하루치까지 되돌리면')).toBeCloseTo(monthly / 1.6 * 12 / 365, 3);
+    expect(result('하루치까지 되돌리면') * 365 / 12 * 1.6).toBeCloseTo(monthly, 1);
+  });
+
+  it('냉장고 비교표의 차이는 제조사 사양에서 신고값을 뺀 값이다', () => {
     const rows = fridgeMonthlyKwhMeasurement.comparison!.rows;
-    const monthly = rows.find((row) => row.label === '월간 소비전력량(라벨)')!;
-    const unadjusted = rows.find((row) => row.label === '시험실 하루치로 되돌린 월 환산')!;
-    monthly.values.forEach((value, index) => {
-      const labelKwh = parseFloat(value);
-      const displayedMonthKwh = parseFloat(unadjusted.values[index].replace('약 ', ''));
-      expect(displayedMonthKwh).toBeCloseTo(labelKwh / 1.6, 1);
-    });
-    const answer = fridgeMonthlyKwhMeasurement.answer.join(' ');
-    const dailyKwh = Number(answer.match(/([\d.]+)kWh\/일/)?.[1]);
-    expect(dailyKwh).toBeCloseTo(parseFloat(monthly.values[0]) / 1.6 * 12 / 365, 3);
-    expect(dailyKwh * 365 / 12 * 1.6).toBeCloseTo(parseFloat(monthly.values[0]), 1);
+    const values = (label: string) => rows.find((row) => row.label === label)!.values.map(parseFloat);
+    const maker = values('제조사 사양');
+    const reported = values('공단 신고');
+    values('두 자료의 차이').forEach((gap, index) => expect(gap).toBeCloseTo(maker[index] - reported[index], 2));
   });
 
   it('적용면적 근거가 없는 DN2H160-IWK에 임의 평수 등급을 부여하지 않는다', () => {

@@ -3,14 +3,18 @@ import sitemap from '@/app/sitemap';
 import { SITE_URL } from '@/lib/constants';
 
 const expectedPaths = [
-  '', '/error-codes', ...['Samsung', 'LG', 'SKMagic', 'Cuckoo', 'Haier', 'Roborock', 'Kiturami', 'Navien'].map((brand) => `/error-codes/${brand}`),
+  '', '/error-codes', ...['Samsung', 'LG', 'SKMagic', 'Cuckoo', 'Roborock', 'Kiturami', 'Navien'].map((brand) => `/error-codes/${brand}`),
   '/error-codes/Cuckoo/dishwasher/e4', '/error-codes/SKMagic/dishwasher/e4', '/error-codes/Haier/air-conditioner/f25',
   '/tools', '/tools/repair-replace', '/tools/care-plan', '/tools/household-care',
-  '/blog', '/blog/samsung-washer-check-codes', '/about', '/editorial-policy', '/methodology', '/contact', '/privacy', '/terms',
+  '/blog',
+  ...['restart-after-error-code', 'kiturami-codes-by-product', 'dishwasher-codes-cuckoo-skmagic', 'samsung-washer-check-codes',
+    'dehumidifier-liters-measurement', 'fridge-monthly-kwh-measurement', 'air-purifier-area-numbers',
+    'robot-vacuum-suction-numbers', 'dishwasher-water-per-person'].map((slug) => `/blog/${slug}`),
+  '/about', '/editorial-policy', '/methodology', '/contact', '/privacy', '/terms',
 ];
 
-describe('에러코드·수리·관리로 좁힌 공개 범위', () => {
-  it('기존 오류 허브·심층 안내와 핵심 도구만 사이트맵에 남는다', () => {
+describe('화면 코드와 표시 숫자, 수리·관리로 좁힌 공개 범위', () => {
+  it('오류 허브·심층 안내·표시 해설 9편·핵심 도구만 사이트맵에 남는다', () => {
     expect(sitemap().map((entry) => entry.url).sort()).toEqual(expectedPaths.map((path) => SITE_URL + path).sort());
   });
   it('URL에 중복이나 정규 주소와 다른 끝 슬래시가 없다', () => {

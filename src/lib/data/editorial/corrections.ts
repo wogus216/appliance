@@ -29,6 +29,15 @@ export interface Correction {
 
 export const CORRECTIONS: Correction[] = [
   {
+    date: '2026-12-27',
+    kind: 'ours',
+    subject: '귀뚜라미 가스보일러 97·E297 상담 기록',
+    was: '위험이 있다고 답하면 안전하게 접근할 수 있는 곳에서 전원을 차단하라고 안내',
+    now: '가스 경보에서는 스위치와 플러그를 만지면 안 된다. 어떤 답을 골라도 전기·전화·불을 쓰지 않고, 손이 닿는 가스밸브를 잠그고 창문을 연 뒤 밖에서 연락하는 순서만 안내한다.',
+    href: '/error-codes/Kiturami',
+    commit: '9dcb746',
+  },
+  {
     date: '2026-10-29',
     kind: 'ours',
     subject: 'SK매직 식기세척기 DWA-81R0D F1',

@@ -12,13 +12,13 @@ export default function TermsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold text-gray-900">이용약관</h1>
-      <p className="mt-3 text-sm text-gray-500">최종 업데이트 <time dateTime="2026-11-24">2026년 11월 24일</time></p>
+      <p className="mt-3 text-sm text-gray-500">최종 업데이트 <time dateTime="2026-12-27">2026년 12월 27일</time></p>
 
       <div className="mt-8 space-y-8 text-gray-700 leading-relaxed">
         <section className="space-y-2">
           <h2 className="text-xl font-bold text-gray-900">1. 목적</h2>
           <p>
-            본 약관은 {SITE_NAME}(이하 &lsquo;사이트&rsquo;)가 제공하는 가전 에러코드 안내와 수리·관리 도구의
+            본 약관은 {SITE_NAME}(이하 &lsquo;사이트&rsquo;)이 제공하는 가전 에러코드 안내, 표시 해설과 수리·관리 도구의
             이용 조건을 규정합니다. 사이트를 이용함으로써 본 약관에 동의한 것으로 봅니다.
           </p>
         </section>
@@ -43,22 +43,20 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-xl font-bold text-gray-900">4. 저작권</h2>
           <p>
-            사이트의 콘텐츠에 대한 권리는 {SITE_NAME}에 있습니다. 다만 브랜드명·제품명·제품
-            이미지 등은 각 제조사·권리자에게 저작권 및 상표권이 있으며 참고 목적으로 사용됩니다.
+            사이트가 직접 작성한 글과 도표에 대한 권리는 {SITE_NAME}에 있습니다.
+            인용한 문서와 브랜드명·제품명에 대한 권리는 각 권리자에게 있습니다.
             권리 관련 문의는 아래 연락처로 접수해 주세요.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-bold text-gray-900">5. 외부 링크·광고·제휴</h2>
+          <h2 className="text-xl font-bold text-gray-900">5. 외부 링크와 광고</h2>
           <p>
-            사이트는 외부 사이트 링크 및 제3자 광고를 포함할 수 있으며, 외부 사이트의 콘텐츠와
-            거래에 대해 책임지지 않습니다. 구매 링크 중 일부는 제휴 링크일 수 있고, 이 경우
-            이용자가 추가로 부담하는 금액 없이 사이트가 수수료를 받을 수 있습니다. 제휴 링크가
-            포함된 위치에는 그 사실을 표시합니다.
+            사이트는 제조사 설명서와 고객지원 페이지 등 외부 자료를 링크합니다.
+            외부 사이트의 내용과 이용 조건은 해당 사이트에서 확인해 주세요.
           </p>
           <p>
-            광고·제휴 여부는 제품의 소개 순서·게재 여부에 영향을 주지 않습니다. 수리비·관리 날짜
+            일부 화면에 Google AdSense 광고 스크립트가 있습니다. 광고와 편집은 분리합니다. 수리비·관리 날짜
             계산 방식은{' '}
             <Link href="/methodology" className="text-blue-600 hover:underline">계산 방법</Link>에,
             편집과 광고를 어떻게 분리하는지는{' '}

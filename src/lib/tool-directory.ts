@@ -1,3 +1,4 @@
+import { isSelectableCareProduct } from '@/lib/care-plan';
 import { CARE_PLAN_PRODUCTS } from '@/lib/data/care-plan';
 import { ENERGY_MEASUREMENTS } from '@/lib/data/energy-measurements';
 import { WATER_PURIFIER_MODELS } from '@/lib/data/water-purifier-cost';
@@ -69,12 +70,13 @@ const unique = <T,>(values: T[]) => [...new Set(values)];
 const fridgeBrands = unique(FRIDGE_FIT_PRODUCTS.map((product) => product.brandLabel)).join('·');
 const dishwasherWithDoor = DISHWASHER_FIT_PRODUCTS.filter((product) => product.openDepth !== undefined);
 const installNoManual = INSTALL_MODELS.filter((model) => !model.manualFound);
-const careItems = CARE_PLAN_PRODUCTS.flatMap((product) => product.items);
+const selectableCareProducts = CARE_PLAN_PRODUCTS.filter(isSelectableCareProduct);
+const careItems = selectableCareProducts.flatMap((product) => product.items);
 const careIntervalItems = careItems.filter((item) => item.interval);
-const careIntervalModels = CARE_PLAN_PRODUCTS.filter((product) => product.items.some((item) => item.interval));
+const careIntervalModels = selectableCareProducts.filter((product) => product.items.some((item) => item.interval));
 
 export const CARE_SCOPE = {
-  models: CARE_PLAN_PRODUCTS.length,
+  models: selectableCareProducts.length,
   items: careItems.length,
   intervalItems: careIntervalItems.length,
   intervalModels: careIntervalModels.length,
@@ -143,14 +145,14 @@ export const TOOLS: ToolEntry[] = [
   {
     slug: 'care-plan', href: '/tools/care-plan', title: '가전 관리 일정표', task: 'use',
     answers: [
-      '설명서에 주기가 있는 관리 항목을 마지막 관리일 기준으로 다음에 언제 확인하면 되는가',
-      '주기가 없는 항목을 내가 정한 날짜로 달력 파일(.ics)에 남기려면 어떻게 하는가',
+      '마지막 관리일을 입력하면 다음 확인일이 언제로 계산되는가',
+      '자동 계산을 지원하지 않는 항목은 내가 정한 날짜로 달력 파일(.ics)에 남기려면 어떻게 하는가',
     ],
     cannotAnswer: [
       '구입일만 알 때 부품을 언제 바꿔야 하는가',
       '날짜마다 반복해서 알려 주는가',
     ],
-    scope: `공개 제품 ${CARE_SCOPE.models}개 모델의 관리 항목 ${CARE_SCOPE.items}개. 설명서 주기로 날짜를 계산하는 항목은 ${CARE_SCOPE.intervalModels}개 모델의 ${CARE_SCOPE.intervalItems}개 항목`,
+    scope: `선택 가능한 ${CARE_SCOPE.models}개 모델의 관리 항목 ${CARE_SCOPE.items}개. 설명서 주기로 날짜를 계산하는 항목은 ${CARE_SCOPE.intervalModels}개 모델의 ${CARE_SCOPE.intervalItems}개 항목`,
     valueKinds: ['official', 'calculated', 'entered'],
     storage: 'model-in-url',
   },
@@ -164,10 +166,10 @@ export const TOOLS: ToolEntry[] = [
     ],
     cannotAnswer: [
       '다른 기기나 브라우저에서도 같은 기록이 보이는가. 계정과 동기화가 없습니다.',
-      '주기가 확인되지 않은 항목의 다음 날짜를 대신 정해 주는가',
+      '설명서에 주기가 있으면 모든 항목의 날짜를 자동으로 계산하는가',
       '수리 부품이 지금 남아 있는가, 보증으로 무상 수리를 받을 수 있는가. 고시 기간을 보여 줄 뿐 판단하지 않습니다.',
     ],
-    scope: `관리 일정표와 같은 ${CARE_SCOPE.models}개 모델·${CARE_SCOPE.items}개 항목(한 브라우저에 최대 ${HOUSEHOLD_CARE_LIMIT}개). 고시 표에 분류가 있는 품목만 보증·부품 기간을 계산`,
+    scope: `관리 일정표와 같은 ${CARE_SCOPE.models}개 모델·${CARE_SCOPE.items}개 항목(한 브라우저에 최대 ${HOUSEHOLD_CARE_LIMIT}개). 고시에서 기간을 확인한 품목만 보증·부품 기간을 계산`,
     valueKinds: ['official', 'unverified', 'calculated', 'entered'],
     storage: 'browser',
   },

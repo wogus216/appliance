@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="32" x2="32" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1e3a8a"/>
-      <stop offset="100%" stop-color="#3b82f6"/>
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="8" fill="url(#bg)"/>
-  <!-- 스펙 비교 막대그래프 (수직 3바) -->
-  <rect x="8" y="17" width="4.5" height="7" rx="2.25" fill="#ffffff" opacity="0.55"/>
-  <rect x="13.75" y="12" width="4.5" height="12" rx="2.25" fill="#ffffff" opacity="0.8"/>
-  <rect x="19.5" y="8" width="4.5" height="16" rx="2.25" fill="#ffffff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><!-- 표시창에 켜진 E(에러코드의 첫 글자). 꺼진 획도 그려 표시창임을 알린다. --><rect width="32" height="32" rx="5" fill="#1b1e23"/><g transform="translate(7.9 2.5) scale(.27)"><polygon fill="#f1f3ee" points="6.4,5 11.4,0 48.6,0 53.6,5 48.6,10 11.4,10"/><polygon fill="#3c424b" points="55,6.4 60,11.4 60,43.6 55,48.6 50,43.6 50,11.4"/><polygon fill="#3c424b" points="55,51.4 60,56.4 60,88.6 55,93.6 50,88.6 50,56.4"/><polygon fill="#f1f3ee" points="6.4,95 11.4,90 48.6,90 53.6,95 48.6,100 11.4,100"/><polygon fill="#f1f3ee" points="5,51.4 10,56.4 10,88.6 5,93.6 0,88.6 0,56.4"/><polygon fill="#f1f3ee" points="5,6.4 10,11.4 10,43.6 5,48.6 0,43.6 0,11.4"/><polygon fill="#f1f3ee" points="6.4,50 11.4,45 48.6,45 53.6,50 48.6,55 11.4,55"/></g></svg>

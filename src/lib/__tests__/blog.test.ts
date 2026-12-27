@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { allBlogPosts, getBlogPost, getBlogPostsForProduct } from '@/lib/data/blog';
 import { isPostIndexable, getIndexableBlogPosts } from '@/lib/blog';
 import { blogBodyChars } from '@/types/blog';
-import { MIN_BLOG_BODY_CHARS, MIN_BLOG_SECTIONS, MIN_CITABLE_SOURCES } from '@/lib/content-quality';
-import { countCitableSources } from '@/lib/source-trust';
+import { MIN_BLOG_BODY_CHARS, MIN_BLOG_SECTIONS, MIN_CITABLE_SOURCES, MIN_OFFICIAL_DOCUMENTS } from '@/lib/content-quality';
+import { countCitableSources, countOfficialDocuments } from '@/lib/source-trust';
 import { isIsoDate } from '@/types/editorial';
 import { allCatalogAppliances, getApplianceBySlug } from '@/lib/data/appliances';
 import { PRODUCT_EDITORIAL } from '@/lib/data/editorial';
@@ -99,6 +99,9 @@ const evidenceNotes = [
   'research/evidence/2026-10-01/water-purifier-comparable-cost-check.md',
   'research/evidence/content-value-2026-10-08/pass5/blog-sources-2026-10-11.md',
   'research/evidence/2026-10-16/auto-water-robot-vacuum-install.md',
+  'research/evidence/2026-10-29/error-actions/legacy-cards.md',
+  'research/evidence/2026-12-27/kiturami-25/README.md',
+  'research/evidence/2026-12-27/blog-new-posts-source-check.md',
 ];
 const researchedUrls = evidenceNotes.flatMap((file) =>
   [...readFileSync(join(process.cwd(), file), 'utf8').matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map(
@@ -321,15 +324,25 @@ describe('색인 품질 게이트', () => {
   });
 
   it.each(getIndexableBlogPosts().map((p) => [p.slug, p] as const))(
-    '%s: 발행처 2곳·분량·섹션 수를 모두 충족한다',
+    '%s: 발행처 2곳(또는 공식 문서 10건 대조)·분량·섹션 수를 모두 충족한다',
     (slug, post) => {
-      expect(countCitableSources(post.sources), `${slug} 출처`).toBeGreaterThanOrEqual(
-        MIN_CITABLE_SOURCES,
-      );
+      const enough =
+        countCitableSources(post.sources) >= MIN_CITABLE_SOURCES ||
+        countOfficialDocuments(post.sources) >= MIN_OFFICIAL_DOCUMENTS;
+      expect(enough, `${slug} 출처`).toBe(true);
       expect(blogBodyChars(post), `${slug} 분량`).toBeGreaterThanOrEqual(MIN_BLOG_BODY_CHARS);
       expect(post.sections.length, `${slug} 섹션`).toBeGreaterThanOrEqual(MIN_BLOG_SECTIONS);
     },
   );
+
+  it('발행처가 한 곳이면 공식 문서를 10건 대조한 글만 통과한다', () => {
+    const post = posts.find((p) => p.slug === 'kiturami-codes-by-product')!;
+    expect(countCitableSources(post.sources)).toBe(1);
+    expect(isPostIndexable(post)).toBe(true);
+    expect(isPostIndexable({ ...post, sources: post.sources.slice(0, MIN_OFFICIAL_DOCUMENTS - 1) })).toBe(false);
+    // 같은 주소를 되풀이해 수를 채울 수 없다.
+    expect(isPostIndexable({ ...post, sources: Array(20).fill(post.sources[0]) })).toBe(false);
+  });
 
   it('게이트가 실제로 걸린다 — 근거가 부족한 글은 색인되지 않는다', () => {
     const base = posts[0];

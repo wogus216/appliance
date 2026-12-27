@@ -7,6 +7,20 @@ import HomePage from '@/app/page';
 import BlogPage, { generateStaticParams } from '@/app/blog/[slug]/page';
 import ToolsPage from '@/app/tools/page';
 import { getErrorCodeBrands } from '@/lib/error-codes';
+import { PUBLISHED_BLOG_SLUGS } from '@/lib/site-scope';
+
+/** 공개하는 글 전부. 여기 없는 글은 직접 주소를 넣어도 404여야 한다. */
+const PUBLISHED = [
+  'air-purifier-area-numbers',
+  'dehumidifier-liters-measurement',
+  'dishwasher-codes-cuckoo-skmagic',
+  'dishwasher-water-per-person',
+  'fridge-monthly-kwh-measurement',
+  'kiturami-codes-by-product',
+  'restart-after-error-code',
+  'robot-vacuum-suction-numbers',
+  'samsung-washer-check-codes',
+];
 
 const hasBuild = existsSync(join(process.cwd(), 'out/index.html'));
 
@@ -18,7 +32,8 @@ describe('집중 범위의 실제 진입 경로', () => {
     expect(html).not.toMatch(/href="\/(?:products|brand|category|compare|materials)(?:\/|"|#)/);
   });
   it('구매 콘텐츠의 slug를 직접 입력해도 다시 게시하지 않는다', async () => {
-    expect(generateStaticParams()).toEqual([{ slug: 'samsung-washer-check-codes' }]);
+    expect([...PUBLISHED_BLOG_SLUGS].sort()).toEqual(PUBLISHED);
+    expect(generateStaticParams().map(({ slug }) => slug).sort()).toEqual(PUBLISHED);
     await expect(BlogPage({ params: Promise.resolve({ slug: 'water-purifier-contract-dates' }) })).rejects.toThrow('404');
   });
   it('삼성 세탁기 글의 목차에서 5C 해설과 상담 기록으로 이어진다', async () => {
@@ -44,6 +59,6 @@ describe.skipIf(!hasBuild)('내보낸 자산에 퇴역 페이지가 남지 않�
       expect(existsSync(join(root, `${folder}.html`)), folder).toBe(false);
     }
     expect(readdirSync(join(root, 'tools')).filter((file) => file.endsWith('.html')).sort()).toEqual(['care-plan.html', 'household-care.html', 'repair-replace.html']);
-    expect(readdirSync(join(root, 'blog')).filter((file) => file.endsWith('.html'))).toEqual(['samsung-washer-check-codes.html']);
+    expect(readdirSync(join(root, 'blog')).filter((file) => file.endsWith('.html')).sort()).toEqual(PUBLISHED.map((slug) => `${slug}.html`));
   });
 });

@@ -8,6 +8,7 @@ import ErrorCodesPage from '@/app/error-codes/page';
 import { allAppliances } from '@/lib/data/appliances';
 import {
   getErrorCodeBrands,
+  getErrorCodeHubHref,
   getBrandErrorCodes,
   getErrorCodeDirectory,
   resolvePopularCodes,
@@ -116,8 +117,9 @@ describe('에러코드 허브', () => {
   it('에러코드가 있는 모든 브랜드 허브로 링크한다', () => {
     const html = renderToStaticMarkup(createElement(ErrorCodesPage));
     for (const b of getErrorCodeBrands()) {
-      expect(html, b).toContain(`href="/error-codes/${b}"`);
+      expect(html, b).toContain(`href="${getErrorCodeHubHref(b)}"`);
     }
+    expect(html).not.toMatch(/href="\/error-codes\/Haier["#]/);
   });
 
   it('개별 상세가 있으면 상세로, 나머지는 보일러 코드까지 각각의 앵커로 링크한다', () => {

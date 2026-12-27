@@ -24,6 +24,11 @@ export interface CarePlanProduct {
   items: CarePlanItem[];
 }
 
+// 새 기록을 추가하는 선택지에만 적용한다. 기존 수첩과 가져온 파일은 전체 목록으로 읽는다.
+export function isSelectableCareProduct(product: CarePlanProduct): boolean {
+  return product.category !== '무선이어폰' && product.category !== 'TV';
+}
+
 export interface CarePlanInput {
   purchaseDate: string;
   lastCareDate: string;
@@ -97,7 +102,7 @@ export function calculateCarePlan(item: CarePlanItem | undefined, input: CarePla
       overdue: dueDate < today, basis: item.interval.basis,
     };
   }
-  if (!input.chosenDate) return { kind: 'empty', message: '이 항목에는 확인된 고정 주기가 없습니다. 원하는 확인일을 직접 정하세요.' };
+  if (!input.chosenDate) return { kind: 'empty', message: '이 항목은 자동 계산을 지원하지 않습니다. 모델 설명서를 확인하고 날짜를 직접 정하세요.' };
   if (!dateFromIso(input.chosenDate) || input.chosenDate < today) {
     return { kind: 'invalid', message: '직접 정한 확인일은 오늘 또는 이후 날짜로 입력하세요.' };
   }
@@ -113,7 +118,6 @@ export function carePlanRecord(product: CarePlanProduct, item: CarePlanItem, inp
     `${valueTag(item.interval ? 'calculated' : 'entered')} 확인 기준일: ${result.dueDate}${result.overdue ? '\n기준일이 지났습니다. 오늘 확인하는 일정으로 달력에 내보냅니다.' : ''}`,
     `날짜의 근거: ${item.interval ? `${valueTag('official')} ` : ''}${result.basis}`,
     `공식 자료: ${item.sourceLabel}\n${item.sourceUrl}`,
-    `제품 설명: https://salimlab.kr/products/${product.slug}#technology-map`,
     '한 번의 확인 일정입니다. 달력에 반복 알림을 만들지 않습니다. 사용 환경·실제 부품 상태·관리 계약과 설명서 전체 절차를 확인하세요.',
     '수첩의 날짜 변경은 이미 가져온 달력 일정에 반영되지 않습니다. 새 파일을 가져오기 전에 달력의 이전 일정을 확인하세요. 다시 가져오면 중복될 수 있습니다.',
   ].join('\n\n');
@@ -149,7 +153,7 @@ export function carePlanIcs(product: CarePlanProduct, item: CarePlanItem, input:
     `DTSTART;VALUE=DATE:${result.calendarDate.replaceAll('-', '')}`,
     `DTEND;VALUE=DATE:${end.replaceAll('-', '')}`,
     `SUMMARY:${escapeIcs(summary)}`, `DESCRIPTION:${escapeIcs(description)}`,
-    `URL:https://salimlab.kr/products/${product.slug}#technology-map`,
+    `URL:${item.sourceUrl}`,
     'END:VEVENT', 'END:VCALENDAR', '',
   ].map(foldIcsLine).join('\r\n');
 }

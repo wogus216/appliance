@@ -101,7 +101,7 @@ export function CarePlanTool({ products }: { products: CarePlanProduct[] }) {
     <Suspense fallback={null}><ModelQuerySync products={products} onSync={syncModel} /></Suspense>
     <section aria-labelledby="care-input-heading" className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6 print:hidden">
       <h2 id="care-input-heading" className="text-xl font-bold text-gray-900">어떤 제품을 언제 확인할까요?</h2>
-      <p className="mt-2 max-w-prose text-sm leading-relaxed text-gray-700">정확한 모델과 항목을 고르세요. 설명서 주기가 있는 항목은 마지막 관리일로 계산하고, 나머지는 확인일을 직접 정합니다.</p>
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-gray-700">정확한 모델과 항목을 고르세요. 자동 계산을 지원하는 항목은 마지막 관리일에 설명서 주기를 더하고, 나머지는 확인일을 직접 정합니다.</p>
       <div className="mt-6 space-y-6">
         <div>
           <label htmlFor="care-model" className="block text-sm font-semibold text-gray-900">제품 모델</label>
@@ -125,7 +125,7 @@ export function CarePlanTool({ products }: { products: CarePlanProduct[] }) {
         {item && <div className="rounded-lg bg-gray-50 p-4 text-sm leading-relaxed text-gray-800">
           <p className="font-semibold text-gray-900">설명서 안내 · {item.timing}</p>
           <p className="mt-2">{item.description}</p>
-          <p className="mt-2 text-gray-700">{item.interval ? <>{item.interval.basis} <ValueBadge kind="official" /></> : <>고정된 날짜 주기가 확인되지 않아 다음 확인일을 직접 정합니다. <ValueBadge kind="unverified" /></>}</p>
+          <p className="mt-2 text-gray-700">{item.interval ? <>{item.interval.basis} <ValueBadge kind="official" /></> : <>이 항목은 설명서를 보고 다음 확인일을 직접 정합니다. <ValueBadge kind="entered" /></>}</p>
           <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} mt-3 inline-block`}>공식 자료의 해당 항목 보기</a>
         </div>}
         {item && <>
@@ -174,8 +174,7 @@ export function CarePlanTool({ products }: { products: CarePlanProduct[] }) {
           <p className="font-semibold text-gray-900">관리 방법과 근거</p>
           <p className="mt-2">{item.description}</p>
           <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} mt-3 inline-block break-all`}>{item.sourceLabel}</a>
-          <p className="mt-4 print:hidden"><Link href={`/products/${product.slug}#technology-map`} className={linkClass}>제품 기술·관리 지도에서 다시 확인하기</Link></p>
-          <p className="mt-4 hidden break-all text-xs text-gray-600 print:block">제품 설명: https://salimlab.kr/products/{product.slug}#technology-map</p>
+          <p className="mt-4 hidden break-all text-xs text-gray-600 print:block">공식 자료 주소 {item.sourceUrl}</p>
         </div>
       </div> : <p role="status" className={`mt-5 max-w-prose text-sm leading-relaxed ${result.kind === 'invalid' ? 'text-red-700' : 'text-gray-700'}`}>{statusMessage}</p>}
     </section>

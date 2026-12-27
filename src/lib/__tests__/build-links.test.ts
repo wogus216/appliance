@@ -98,10 +98,13 @@ describe.skipIf(!hasBuild)('빌드 산출물의 사이트맵과 내부 링크', 
     // 파일은 없고 이동 규칙만 있는 주소는 목적지가 있으면 통과한다.
     expect(resolvesToFile('/error-codes/Coway')).toBe(false);
     expect(resolvesInternally('/error-codes/Coway')).toBe(true);
+    // 하이얼 허브는 상세로 합쳤다. 정적 파일이 남아 있으면 안 된다.
+    expect(resolvesToFile('/error-codes/Haier')).toBe(false);
+    expect(resolvesInternally('/error-codes/Haier')).toBe(true);
   });
 
   it('사이트맵에 URL이 있다', () => {
-    expect(paths.length).toBe(25);
+    expect(paths.length).toBe(32);
   });
 
   it('사이트맵의 모든 URL이 out/에 HTML 페이지로 있다(정적 내보내기 기준 200)', () => {
@@ -123,7 +126,7 @@ describe.skipIf(!hasBuild)('빌드 산출물의 사이트맵과 내부 링크', 
   });
 
   it('모든 빌드 HTML의 내부 링크가 페이지·정적 파일·이동 규칙으로 해석된다(404 링크 0)', () => {
-    expect(pages.length).toBe(28);
+    expect(pages.length).toBe(35);
     const broken = new Map<string, Set<string>>();
     let checked = 0;
     for (const page of pages) {

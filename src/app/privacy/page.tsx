@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold text-gray-900">개인정보처리방침</h1>
-      <p className="mt-3 text-sm text-gray-500">최종 업데이트 <time dateTime="2026-11-25">2026년 11월 25일</time></p>
+      <p className="mt-3 text-sm text-gray-500">최종 업데이트 <time dateTime="2026-12-27">2026년 12월 27일</time></p>
 
       <div className="mt-8 space-y-8 text-gray-700 leading-relaxed">
         <section className="space-y-2">
@@ -98,6 +98,10 @@ export default function PrivacyPage() {
             도구 화면에서 결과가 나오면 그 사실과 도구 이름도 같은 방식으로 기록합니다. 입력한
             금액·관리 날짜와 상담 기록 본문은 Google 애널리틱스로 보내지 않습니다. 도구에서 고른 모델번호는
             주소에 남는 경우가 있어 방문한 페이지 주소의 일부로 함께 수집될 수 있습니다.
+          </p>
+          <p>
+            에러코드 검색은 결과 유형(정확한 모델·제품군·공통·없음)만 집계합니다.
+            검색할 때 입력한 코드와 모델명은 Google 애널리틱스로 보내지 않습니다.
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>

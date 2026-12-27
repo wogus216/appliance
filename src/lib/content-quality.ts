@@ -237,17 +237,28 @@ export function isMaterialsHubIndexable(input: { entryCount: number }): boolean 
  */
 export const MIN_BLOG_BODY_CHARS = 2400;
 
+/**
+ * 발행처가 한 곳이어도 색인하는 예외: 그 발행처의 공식 문서를 이만큼 서로 대조한 글.
+ *
+ * 귀뚜라미 코드가 제품군마다 어떻게 다른지는 귀뚜라미 문서 말고는 근거가 없다(2026-12-27).
+ * 조건을 채우려고 무관한 두 번째 발행처를 붙이는 것보다, 대조한 문서 수를 보는 쪽이 정직하다.
+ */
+export const MIN_OFFICIAL_DOCUMENTS = 10;
+
 /** 블로그 글로 인정할 최소 섹션 수 */
 export const MIN_BLOG_SECTIONS = 4;
 
 export function isBlogPostIndexable(input: {
   citableSourceCount: number;
+  officialDocumentCount?: number;
   bodyChars: number;
   sectionCount: number;
   reviewedBy: string;
   updatedAt: string;
 }): boolean {
-  if (input.citableSourceCount < MIN_CITABLE_SOURCES) return false;
+  const enoughSources =
+    input.citableSourceCount >= MIN_CITABLE_SOURCES || (input.officialDocumentCount ?? 0) >= MIN_OFFICIAL_DOCUMENTS;
+  if (!enoughSources) return false;
   if (input.bodyChars < MIN_BLOG_BODY_CHARS) return false;
   if (input.sectionCount < MIN_BLOG_SECTIONS) return false;
   if (!input.reviewedBy.trim()) return false;

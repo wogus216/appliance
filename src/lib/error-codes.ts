@@ -73,7 +73,7 @@ export function resolveErrorCodeAnchor(
       e.solution === code.solution,
   );
 
-  return entry ? `/error-codes/${brand}#${entry.anchorId}` : `/error-codes/${brand}`;
+  return getErrorCodeHubHref(brand, entry?.anchorId);
 }
 
 /** 에러코드를 가진 브랜드 목록 (카탈로그 등장 순) */
@@ -85,6 +85,24 @@ export function getErrorCodeBrands(): string[] {
   // 카탈로그에 제품이 없어도 코드만으로 허브를 갖는 브랜드(보일러 등)
   for (const b of getStandaloneBrands()) seen.add(b);
   return [...seen];
+}
+
+/**
+ * 실린 코드가 하나뿐이라 허브를 만들지 않고 상세 안내가 대신하는 브랜드.
+ * 허브 주소는 public/_redirects가 상세로 보낸다(2026-12-27, 하이얼).
+ */
+const DETAIL_AS_HUB: Record<string, string | undefined> = {
+  Haier: getErrorCodeDetailPage('Haier', '에어컨', 'F25')?.href,
+};
+
+/** 허브 페이지를 만드는 브랜드 */
+export function getErrorCodeHubBrands(): string[] {
+  return getErrorCodeBrands().filter((brand) => !DETAIL_AS_HUB[brand]);
+}
+
+/** 브랜드 이름으로 링크할 주소. 허브가 없으면 상세 안내로 바로 보낸다 */
+export function getErrorCodeHubHref(brand: string, anchorId?: string): string {
+  return DETAIL_AS_HUB[brand] ?? `/error-codes/${brand}${anchorId ? `#${anchorId}` : ''}`;
 }
 
 export type BrandErrorCodeEntry = {
@@ -293,7 +311,7 @@ export function getErrorCodeDirectory(): ErrorCodeDirectoryGroup[] {
       list.push({
         brand,
         label: BRAND_LABELS[brand] ?? brand,
-        href: `/error-codes/${brand}#${errorCodeCategorySectionId(g.category)}`,
+        href: getErrorCodeHubHref(brand, errorCodeCategorySectionId(g.category)),
         entries: g.entries,
       });
       byCategory.set(g.category, list);
@@ -328,7 +346,7 @@ export type ResolvedPopularCode = PopularCode & {
 
 export function getErrorCodeEntryHref(brand: string, category: string, entry: Pick<BrandErrorCodeEntry, 'code' | 'anchorId'>): string {
   const detail = getErrorCodeDetailPage(brand, category, entry.code);
-  return detail?.href ?? `/error-codes/${brand}#${entry.anchorId}`;
+  return detail?.href ?? getErrorCodeHubHref(brand, entry.anchorId);
 }
 
 /** 수요가 확인된 코드를 상세 안내 또는 브랜드 페이지의 코드 위치로 연결한다. */

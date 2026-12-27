@@ -15,9 +15,9 @@ export function CarePlanGuide({ products }: { products: CarePlanProduct[] }) {
   const result = monthly ? calculateCarePlan(monthly.item, { purchaseDate: '', lastCareDate: EXAMPLE_LAST_CARE, chosenDate: '' }, EXAMPLE_TODAY) : undefined;
   const clamped = monthly?.interval.unit === 'months' && result?.kind === 'ready' && result.dueDate.slice(8) !== EXAMPLE_LAST_CARE.slice(8);
 
-  return <ToolGuide title="다음 확인일은 어떤 자료로, 어떻게 정하나요?" lead={`이 일정표는 공개 제품 ${CARE_SCOPE.models}개 모델의 관리 항목 ${CARE_SCOPE.items}개를 고를 수 있게 하지만, 날짜를 계산하는 것은 설명서가 주기를 숫자로 밝힌 ${CARE_SCOPE.intervalItems}개 항목뿐입니다. 나머지 항목은 사용자가 날짜를 정하고, 그 사실을 일정에 함께 적습니다.`}>
+  return <ToolGuide title="다음 확인일은 어떤 자료로, 어떻게 정하나요?" lead={`${CARE_SCOPE.models}개 모델에서 관리 항목 ${CARE_SCOPE.items}개를 선택할 수 있습니다. 이 중 ${CARE_SCOPE.intervalModels}개 모델의 ${CARE_SCOPE.intervalItems}개 항목은 마지막 관리일을 바탕으로 다음 확인일을 계산합니다.`}>
     <GuidePart title="날짜를 계산하는 항목과 원문" wide>
-      <p>아래 표의 주기와 기준 문장은 모두 해당 모델의 공식 관리 안내에서 옮긴 <ValueBadge kind="official" /> 값입니다. 표에 없는 항목에는 고정 주기가 없어 직접 정한 날짜 <ValueBadge kind="entered" />만 씁니다.</p>
+      <p>아래 표의 주기와 기준 문장은 모두 해당 모델의 공식 관리 안내에서 옮긴 <ValueBadge kind="official" /> 값입니다. 표에 없는 항목은 설명서에 주기가 있어도 자동 계산을 지원하지 않습니다. 해당 모델의 안내를 보고 날짜를 직접 정하세요. <ValueBadge kind="entered" /></p>
       <GuideTable caption="설명서 주기로 다음 확인일을 계산하는 관리 항목과 원문" head={['제품 · 모델', '항목', '주기', '설명서 기준', '원문']} rows={scheduled.map(({ product, item, interval }) => [
         `${product.title} · ${product.modelNumber}`, item.title, intervalText(interval.unit, interval.amount), interval.basis,
         <SourceLink key={item.id} href={item.sourceUrl}>{item.sourceLabel}</SourceLink>,
@@ -33,7 +33,7 @@ export function CarePlanGuide({ products }: { products: CarePlanProduct[] }) {
     <GuidePart title="입력 방법">
       <GuideList items={[
         '마지막 관리일에는 이 항목을 실제로 청소하거나 바꾼 날을 넣습니다. 오늘보다 뒤의 날짜는 받지 않습니다.',
-        '주기가 없는 항목에서 고르는 날짜는 앞으로 확인할 날이라 오늘 또는 그 이후만 받습니다.',
+        '직접 정하는 확인일은 오늘이나 그 이후 날짜를 고르세요.',
         '날짜는 연-월-일 달력 입력으로 고릅니다. 모델을 바꾸면 고른 항목과 날짜가 비워집니다.',
         '달력 파일(.ics)은 하루 종일 일정 한 건입니다. 설명서 안내와 원문 주소가 일정 설명에 들어갑니다.',
         '결과의 ‘이 항목을 수첩으로 가져가기’를 누르면 같은 탭에서 제품·항목·날짜를 이어 받습니다. 수첩에서 확인하고 ‘목록에 추가’를 누르면 저장됩니다. 날짜는 주소나 서버로 보내지 않습니다.',
@@ -55,7 +55,7 @@ export function CarePlanGuide({ products }: { products: CarePlanProduct[] }) {
         <><strong>달력 파일이 주기마다 다시 알려 준다?</strong> 반복 규칙을 넣지 않은 한 번짜리 일정입니다. 관리한 뒤에는 새 마지막 관리일로 일정을 다시 만듭니다.</>,
         <><strong>수첩 날짜를 고치면 달력도 바뀐다?</strong> 가져온 달력 일정은 자동 변경되지 않습니다. 새 파일을 가져오기 전에 달력의 이전 일정을 확인하세요. 다시 가져오면 중복될 수 있습니다.</>,
         <><strong>설명서 주기는 어느 집에서나 같다?</strong> 표의 ‘설명서 기준’에 하루 사용량이나 사용 시간 같은 조건이 붙은 항목이 있습니다. 우리 집 조건이 그와 다르면 실제로 필요한 간격도 달라질 수 있습니다.</>,
-        <><strong>직접 정한 날짜도 제조사 권장일이다?</strong> 주기가 없는 항목의 날짜는 내가 정한 점검일이고, 일정의 ‘날짜의 근거’에 그렇게 적힙니다.</>,
+        <><strong>직접 정한 날짜도 제조사 권장일이다?</strong> 직접 입력한 날은 내가 정한 점검일로 기록됩니다.</>,
       ]} />
     </GuidePart>
   </ToolGuide>;

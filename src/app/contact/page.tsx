@@ -4,7 +4,7 @@ import { SITE_NAME, CONTACT_EMAIL } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: '문의',
-  description: `${SITE_NAME} 문의 안내 — 정보 정정, 제휴, 저작권, 개인정보 관련 문의를 받습니다.`,
+  description: `${SITE_NAME} 문의 안내 — 정보 정정, 광고, 저작권, 개인정보 관련 문의를 받습니다.`,
   alternates: { canonical: '/contact' },
 };
 
@@ -47,8 +47,7 @@ export default function ContactPage() {
       <section className="space-y-3 text-gray-700 leading-relaxed">
         <h2 className="text-xl font-bold text-gray-900">2. 저작권·상표권 문의</h2>
         <p>
-          제품 이미지와 브랜드명·제품명의 권리는 각 제조사·권리자에게 있으며, 이 사이트는
-          제품을 식별하기 위한 참고 목적으로만 사용합니다. 권리자 또는 대리인께서 특정 자료의
+          브랜드명과 제품명은 제품을 구별하기 위해 사용합니다. 권리자 또는 대리인께서 특정 자료의
           사용 중단을 요청하시는 경우, 해당 페이지 주소와 대상 자료를 특정해 보내주시면
           권리 관계를 확인한 뒤 삭제하거나 교체합니다. 확인 중에는 해당 자료를 내려 둡니다.
         </p>
@@ -57,8 +56,8 @@ export default function ContactPage() {
       <section className="space-y-3 text-gray-700 leading-relaxed">
         <h2 className="text-xl font-bold text-gray-900">3. 개인정보 관련 요청</h2>
         <p>
-          이 사이트는 회원가입을 받지 않고 이름·연락처 같은 개인정보를 직접 수집하지 않습니다.
-          다만 방문 분석과 광고를 위해 제3자 서비스가 쿠키를 사용할 수 있습니다. 수집 항목과
+          회원가입을 받지 않습니다. 문의 메일을 보내면 답변을 위해 발신 주소와 메일 내용을 확인합니다.
+          방문 분석과 광고를 위해 제3자 서비스가 쿠키를 사용할 수 있습니다. 수집 항목과
           거부 방법은{' '}
           <Link href="/privacy" className="text-blue-600 hover:underline">개인정보처리방침</Link>에
           정리해 두었으며, 열람·삭제 요청도 이 메일로 받습니다.
@@ -66,10 +65,9 @@ export default function ContactPage() {
       </section>
 
       <section className="space-y-3 text-gray-700 leading-relaxed">
-        <h2 className="text-xl font-bold text-gray-900">4. 광고·제휴 제안</h2>
+        <h2 className="text-xl font-bold text-gray-900">4. 광고 문의</h2>
         <p>
-          제휴 링크나 광고가 들어가는 경우 해당 위치에 그 사실을 표시합니다. 대가를 받고
-          특정 제품의 평가·순위를 올려 주는 형태의 제안은 받지 않습니다. 어떤 협업이 가능한지는{' '}
+          광고와 편집은 분리합니다. 대가를 받고 에러코드 해설이나 계산 결과를 바꾸지 않습니다. 자세한 기준은{' '}
           <Link href="/editorial-policy#commerce" className="text-blue-600 hover:underline">광고와 편집의 분리</Link> 항목을 참고해 주세요.
         </p>
       </section>
