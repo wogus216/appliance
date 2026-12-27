@@ -32,7 +32,8 @@ const dw = {
 
 /** F1~F9 공통 조치 — 설명서 「자가 진단하기」 기능 이상 */
 const FUNCTION_FAULT_STEPS = [
-  '전원을 끄고 전원 플러그를 콘센트에서 빼세요.',
+  '손이나 플러그·콘센트 주변이 젖었다면 플러그를 만지지 말고 바로 연락하세요.',
+  '모두 말라 있을 때만 전원을 끄고 전원 플러그를 콘센트에서 빼세요.',
   '중간밸브를 잠근 뒤 SK매직 고객상담센터(1600-1661)에 문의하세요.',
 ];
 
@@ -152,7 +153,9 @@ const E3: ErrorActionGuide = {
   models: sameManual(DWA81_MODELS, { manualUrl: DWA81_MANUAL, manualLabel: 'SK매직 터치온 공용 설명서 — 자가 진단하기(E3)·제품규격', checkedAt: CHECKED }),
   hubNote: {
     text: '내부 거름망 청소는 여러 모델에 걸친 공용 FAQ에 나옵니다. 배수호스 끝이 연결된 싱크대 배수구도 확인하세요.',
-    sourceUrl: dishwasherFaq('FAQ210104033074'),
+    // 2026-12-27 교체: FAQ210104033074는 2026-10-29에 「[EN] 표시가 떠요」(작동 완료)로 바뀌었다. 거름망 청소와 E3는
+    // 「배수가 안돼요」(연결 제품코드에 DWA81R0D 포함)에 있다.
+    sourceUrl: dishwasherFaq('FAQ210104033016'),
   },
   observationHint: '예: 배수호스 끝이 연결된 싱크대 배수구 상태, 호스가 눌린 위치, 세척조 바닥에 물이 남아 있는지.',
   stopConditions: ['세 가지를 확인한 뒤에도 같은 상황이 계속될 때 — SK매직 고객상담센터(1600-1661)에 연락(설명서 자가 진단하기)'],

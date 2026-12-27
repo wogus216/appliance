@@ -7,7 +7,7 @@ import {
   ROBOROCK_S7_ACTION_GUIDE as s7,
   getHubActionGuides,
 } from '@/lib/data/error-codes/action-guides';
-import { buildErrorActionSummary, getErrorActionAdvice, matchActionModel, type ErrorActionInput } from '@/lib/error-action';
+import { buildErrorActionSummary, getErrorActionAdvice, getSafetySubject, matchActionModel, type ErrorActionInput } from '@/lib/error-action';
 
 const safe: ErrorActionInput = {
   model: 'CTH06QBW', safety: 'clear', outcome: 'not-tried', observation: '', timing: '', tried: '', temperature: 'below-zero',
@@ -164,5 +164,64 @@ describe('2026-10-29 추가 카드의 적용 경계', () => {
     const summary = buildErrorActionSummary(f01, { ...safe, model: 'WPU-IAC506' }, 'https://salimlab.kr');
     expect(summary).toContain('공식 FAQ: https://www.skintellixservice.com/');
     expect(getErrorActionAdvice(f01, { ...safe, model: 'WPU-A710C' }).kind).toBe('identify');
+  });
+});
+
+describe('상담 기록의 가스·누수 안전 분기 (2026-12-27)', () => {
+  const boilers = [...getHubActionGuides('Kiturami'), ...getHubActionGuides('Navien')];
+  const input = (model: string): ErrorActionInput => ({ ...safe, model, temperature: 'unknown' });
+  // 전원을 끄거나 차단하라는 지시. "쓰지 마세요"처럼 금지하는 문장은 걸리지 않는다.
+  const POWER_ORDER = /전원을 (끄고|차단)|플러그를 (뽑으세요|빼세요)|차단기/;
+
+  it('가스보일러 카드는 위험이 있다고 답하면 전원 조작이나 재가동을 안내하지 않는다', () => {
+    expect(boilers.length).toBeGreaterThan(30);
+    for (const guide of boilers) {
+      const advice = getErrorActionAdvice(guide, { ...input(guide.models[0].model), safety: 'concern' });
+      expect(advice.kind, guide.id).toBe('stop');
+      expect(advice.steps.join(' '), guide.id).not.toMatch(POWER_ORDER);
+      expect(advice.steps.join(' '), guide.id).toContain('밖으로 나가');
+    }
+  });
+
+  it('가스 경보 97·E297은 답변·제품군과 관계없이 경보 절차만 내보낸다', () => {
+    const alarms = boilers.filter((guide) => guide.gasAlarm);
+    expect(alarms.map((guide) => guide.code).sort()).toEqual(['97', 'E297']);
+    for (const guide of alarms) {
+      for (const model of ['', '다른 보일러', guide.models[0].model]) {
+        for (const safety of ['', 'clear', 'unknown', 'concern'] as const) {
+          for (const outcome of ['not-tried', 'repeated', 'cleared'] as const) {
+            const advice = getErrorActionAdvice(guide, { ...input(model), safety, outcome });
+            expect(advice.kind).toBe('stop');
+            expect(advice.steps[0]).toMatch(/불을 켜거나 플러그를 뽑지 마세요/);
+          }
+        }
+      }
+    }
+  });
+
+  it('안전 문제가 없다고 골라도 증상란의 위험 신호가 있으면 조치를 내보내지 않는다', () => {
+    const er03 = boilers.find((guide) => guide.code.startsWith('Er03'))!;
+    const base = input(er03.models[0].model);
+    expect(getErrorActionAdvice(er03, base).kind).toBe('check');
+    const gas = getErrorActionAdvice(er03, { ...base, observation: '가스 냄새가 납니다' });
+    expect(gas.kind).toBe('safety');
+    expect(gas.steps.join()).not.toContain('가스레인지를 켜');
+    expect(getErrorActionAdvice(er03, { ...base, observation: '가스 냄새는 없음' }).kind).toBe('check');
+
+    const e2 = getHubActionGuides('Cuckoo').find((guide) => guide.code === 'E2')!;
+    for (const observation of ['누수', '물이 새요', '바닥에 물이 고였어요']) {
+      expect(getErrorActionAdvice(e2, { ...input(e2.models[0].model), observation }).kind, observation).toBe('safety');
+    }
+    expect(getErrorActionAdvice(e2, { ...input(e2.models[0].model), observation: '누수 없음' }).kind).toBe('check');
+  });
+
+  it('안전 질문은 가스기기에 가스 냄새를, 물을 쓰는 기기에 누수를 묻는다', () => {
+    expect(getSafetySubject({ category: '가스보일러' })).toContain('가스 냄새');
+    for (const category of ['식기세척기', '세탁기', '정수기']) expect(getSafetySubject({ category })).toContain('누수');
+  });
+
+  it('멈춤 조건은 복사하는 기록에도 들어간다', () => {
+    const guide = boilers.find((item) => item.stopConditions?.length)!;
+    expect(buildErrorActionSummary(guide, input(guide.models[0].model), 'https://salimlab.kr')).toContain(guide.stopConditions![0]);
   });
 });

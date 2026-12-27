@@ -20,8 +20,8 @@ function uniqueSources(models: ErrorActionModel[]) {
 }
 
 /**
- * 상담 기록 폼에 넘기는 값. 폼이 쓰지 않는 멈춤 조건·근거 표시·허브 범위는 빼서 클라이언트 페이로드를 줄인다
- * (멈춤 조건은 이 블록이 정적 HTML로 이미 싣는다).
+ * 상담 기록 폼에 넘기는 값. 근거 표시와 허브 범위는 빼서 클라이언트 페이로드를 줄인다.
+ * 위험 종류와 멈춤 조건은 폼의 결과·복사 기록에도 필요하므로 뺄 수 없다.
  */
 function toRecordGuide(guide: ErrorActionGuide): ErrorActionGuide {
   return {
@@ -37,6 +37,9 @@ function toRecordGuide(guide: ErrorActionGuide): ErrorActionGuide {
     observationHint: guide.observationHint,
     anchor: guide.anchor,
     action: guide.action,
+    hazard: guide.hazard,
+    gasAlarm: guide.gasAlarm,
+    stopConditions: guide.stopConditions,
   };
 }
 

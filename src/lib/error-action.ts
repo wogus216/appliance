@@ -34,6 +34,8 @@ export interface ErrorActionGuide {
   /** 확인 순서를 보완하는 허브 본문용 주의사항이나 출처 범위. */
   hubNote?: { text: string; sourceUrl?: string };
   hazard?: ActionHazard;
+  /** 코드 자체가 가스 누설 경보다(귀뚜라미 97·E297). 상담 기록에서도 답변·제품군과 관계없이 경보 절차만 내보낸다 */
+  gasAlarm?: true;
   /**
    * 근거 파일과 그 안의 항목. 테스트가 파일에서 hub·code로 항목을 찾아 모델 범위를 대조한다.
    * 허브 카드는 모두 가진다(2026-10-29, 카드 70/70 — error-action-coverage.test.ts가 검사). 2026-10-27 이전 카드 4개도
@@ -97,13 +99,51 @@ export function getStaticActionPlan(guide: ErrorActionGuide): { title: string; s
   return { title: guide.action.title, steps: guide.action.steps };
 }
 
+const WATER_CATEGORIES = ['식기세척기', '세탁기', '정수기'];
+
+/** 상담 기록의 안전 질문. 가스기기는 가스 냄새·경보를, 물을 쓰는 기기는 누수를 함께 묻는다. */
+export function getSafetySubject(guide: Pick<ErrorActionGuide, 'category'>): string {
+  if (guide.category === '가스보일러') return '가스 냄새·가스 경보, 타는 냄새·연기, 누수·젖은 전원 부근';
+  if (WATER_CATEGORIES.includes(guide.category)) return '누수·바닥의 물·누수감지 표시, 타는 냄새·연기, 젖은 전원 부근';
+  return '타는 냄새·연기·젖은 전원 부근';
+}
+
+const GAS_STOP_STEPS = [
+  '가스 냄새가 나거나 가스 경보가 표시되면 전기 스위치·플러그·휴대전화와 불을 쓰지 마세요. 보일러를 끄거나 다시 켜지도 마세요.',
+  '손이 닿는 가스밸브를 잠그고 창문을 연 뒤, 밖으로 나가 가스회사나 119에 연락하세요. 밸브나 창문에 안전하게 갈 수 없으면 바로 나가세요.',
+];
+
+/** 안전 상태를 '없음'으로 골랐어도 증상란에 위험 신호를 적었으면 조치를 내보내지 않는다. '가스 냄새 없음'은 걸리지 않는다. */
+const DANGER_NOTE = /(가스\s*(냄새|누설|누출|경보)|누수|물이?\s*(새|샌|샜|고[여였])|침수|연기|(탄|타는)\s*냄새)(?![^.,\n]{0,8}(없|않|안\s))/;
+
 export function getErrorActionAdvice(guide: ErrorActionGuide, input: ErrorActionInput): ErrorActionAdvice {
   // 안전 문제는 모델 확인보다 먼저 처리하며 재시작 안내를 내보내지 않는다.
+  // 가스기기에는 전원 조작을 안내하지 않는다. 97에 '전원을 차단하고'가 나가던 것을 2026-12-27에 고쳤다.
+  if (guide.gasAlarm && guide.action.type === 'contact') {
+    return { kind: 'stop', title: '전기와 불을 쓰지 말고 밖에서 연락하세요', steps: guide.action.steps };
+  }
   if (input.safety === 'concern') {
-    return {
+    return guide.category === '가스보일러' ? {
+      kind: 'stop',
+      title: '보일러를 조작하지 말고 밖에서 연락하세요',
+      steps: [...GAS_STOP_STEPS, '가스 냄새 없이 연기가 나거나 물이 샐 때도 다시 켜지 마세요. 보일러와 젖은 곳에서 물러나 공식 서비스에 상태를 알리고, 불이 보이면 119에 신고하세요.'],
+    } : {
       kind: 'stop',
       title: '재시작을 멈추고 점검을 요청하세요',
-      steps: ['젖은 전원 부근이나 작동 중인 기기에 접근하지 마세요. 안전하게 접근할 수 있는 곳에서 전원을 차단하고 공식 서비스에 상태를 알리세요.'],
+      steps: [
+        '다시 작동시키거나 필터·덮개를 열지 마세요. 손이나 플러그·콘센트 주변이 젖었다면 만지지 말고 물러나 공식 서비스에 상태를 알리세요.',
+        '모두 말라 있고 안전하게 닿을 때만 전원을 끄고 플러그를 뽑으세요. 불이나 연기가 계속되면 밖으로 나가 119에 신고하세요.',
+      ],
+    };
+  }
+  if (DANGER_NOTE.test(input.observation)) {
+    return {
+      kind: 'safety',
+      title: '적은 증상에 위험 신호가 있습니다',
+      steps: [
+        ...(guide.category === '가스보일러' ? GAS_STOP_STEPS : []),
+        `${getSafetySubject(guide)}이 있는지 다시 고르세요. 하나라도 있거나 확인할 수 없다면 다시 작동시키지 말고 공식 서비스에 문의하세요.`,
+      ],
     };
   }
   if (!matchActionModel(guide, input.model)) {
@@ -120,7 +160,7 @@ export function getErrorActionAdvice(guide: ErrorActionGuide, input: ErrorAction
     return {
       kind: 'safety',
       title: '안전 상태를 먼저 확인하세요',
-      steps: ['타는 냄새·연기·젖은 전원 부근이 있는지 안전한 위치에서 확인하세요. 확인할 수 없다면 재시작하지 말고 공식 서비스에 문의하세요.'],
+      steps: [`${getSafetySubject(guide)}이 있는지 안전한 위치에서 확인하세요. 확인할 수 없다면 다시 작동시키지 말고 공식 서비스에 문의하세요.${guide.category === '가스보일러' ? ' 가스 냄새가 나면 전기와 불을 쓰지 말고 밖에서 전화하세요.' : ''}`],
     };
   }
   if (guide.action.type === 'contact') {
@@ -169,7 +209,7 @@ export function buildErrorActionSummary(guide: ErrorActionGuide, input: ErrorAct
     `${productLine ? '제품군(사용자 선택)' : '모델명(사용자 입력)'}: ${value(input.model)}`,
     `설명서 적용: ${model ? model.model + ' 일치' : `미확인 — ${productLine ? '제품군별' : '모델별'} 조치 적용 불가`}`,
     `표시: ${guide.code}`,
-    `안전 상태(사용자 확인): ${input.safety === 'clear' ? '타는 냄새·연기·젖은 전원 부근 없음' : input.safety === 'concern' ? '안전 문제 있음 — 재시작 중단' : '미확인 — 재시작 보류'}`,
+    `안전 상태(사용자 확인): ${input.safety === 'clear' ? `${getSafetySubject(guide)} 없음` : input.safety === 'concern' ? '안전 문제 있음 — 재시작 중단' : '미확인 — 재시작 보류'}`,
     `증상·주변 상태: ${value(input.observation)}`,
     `발생 시점: ${value(input.timing)}`,
     ...(guide.action.type === 'cold-weather' ? [`발생 시점의 외기 온도: ${input.temperature === 'below-zero' ? '0℃ 미만' : input.temperature === 'at-least-zero' ? '0℃ 이상' : '미확인'}`] : []),
@@ -179,6 +219,7 @@ export function buildErrorActionSummary(guide: ErrorActionGuide, input: ErrorAct
     `다음 행동: ${advice.title}`,
     ...advice.steps.map((step) => `- ${step}`),
     '',
+    ...(model && guide.stopConditions?.length ? ['이럴 때는 멈추고 연락:', ...guide.stopConditions.map((stop) => `- ${stop}`), ''] : []),
     '상담 때 확인할 것: 추가 사용 가능 여부, 출장·점검 비용, 보증 적용, 필요한 사진·정보',
     '이 기록은 사용자 입력과 설명서 안내를 정리한 것이며 고장 부품·원인·수리 결과를 확정하지 않습니다.',
     ...(model ? [
